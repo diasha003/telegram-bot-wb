@@ -1,30 +1,49 @@
 package org.example.telegrambotwb.handlers;
 
-import org.example.telegrambotwb.components.calendar.TelegramCalendar;
+import org.example.telegrambotwb.config.bot.BotCommands;
+import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
+import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
+import org.example.telegrambotwb.service.report.ReportsService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
-import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import tools.jackson.databind.json.JsonMapper;
 
-public abstract class WeekCallbackHandler extends BaseCallbackHandler {
+import static org.example.telegrambotwb.config.bot.BotCommands.WEEK_PREFIX;
 
-    protected WeekCallbackHandler(JsonMapper jsonMapper){
+@CallbackMethodAnnotation(WEEK_PREFIX)
+public class WeekCallbackHandler extends GeneralWeekCallbackHandler{
+
+    private final ReportsService reportsService;
+
+    protected WeekCallbackHandler(JsonMapper jsonMapper, ReportsService reportsService) {
         super(jsonMapper);
+        this.reportsService = reportsService;
     }
 
-    protected void editWeeksCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, int yearNew, int monthNew, byte nextShowWeekListState, String id ){
+    @Override
+    public void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery) {
 
-        EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
-        editMessageReplyMarkup.setChatId(chatId);
-        editMessageReplyMarkup.setMessageId(messageId);
-        editMessageReplyMarkup.setReplyMarkup(TelegramCalendar.createWeeksCalendar((short) yearNew, (byte) monthNew, nextShowWeekListState));
+        Long chatId = callbackQuery.getMessage().getChatId();
+        String callbackDataStr = callbackQuery.getData();
+        String[] parts = callbackDataStr.split("_");
+        String payload = parts[parts.length - 1];
 
-        try {
-            bot.execute(editMessageReplyMarkup);
-            answerCallback(bot, id);
-        } catch (TelegramApiException e){
-            System.out.println(e.getMessage());
+        CalendarWeekPeriodCallbackDto dto = CalendarWeekPeriodCallbackDto.fromBase64(payload);
+        ResponseEntity<byte[]> fileData = reportsService.getWeeklyReport(dto);
+
+        if (fileData.getStatusCode() == HttpStatus.NOT_FOUND){
+
+            String message = "Отчёт за период %s — %s не найден"
+                    .formatted(dto.getDateFrom(), dto.getDateTo());
+
+            sendText(bot,chatId, message, callbackQuery.getId());
+            return;
+
         }
+
+        sendBytesAsFile(bot, chatId, fileData.getBody(), fileData.getHeaders().getContentDisposition().getFilename(), callbackQuery.getId());
 
     }
 }

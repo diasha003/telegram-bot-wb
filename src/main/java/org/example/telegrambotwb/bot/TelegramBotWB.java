@@ -28,9 +28,7 @@ import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKe
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.io.ByteArrayInputStream;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -129,49 +127,18 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     }
 
     private void handleCallbackQuery(CallbackQuery callbackQuery){
-        Long chatId = callbackQuery.getMessage().getChatId();
-        Integer messageId = callbackQuery.getMessage().getMessageId();
 
+        String messageText;
         String callbackDataStr = callbackQuery.getData();
-        String[] parts = callbackDataStr.split("_");
-        String payload = parts[parts.length - 1];
+
         if (callbackDataStr.startsWith(BotCommands.WEEK_PREFIX)) {
-            CalendarWeekPeriodCallbackDto dto = CalendarWeekPeriodCallbackDto.fromBase64(payload);
-            ResponseEntity<byte[]> fileData = reportsService.getWeeklyReport(dto);
-
-            if (fileData.getStatusCode() == HttpStatus.NOT_FOUND){
-
-                String message = "Отчёт за период %s — %s не найден"
-                        .formatted(dto.getDateFrom(), dto.getDateTo());
-
-                sendText(chatId, message);
-                return;
-
-            }
-
-            sendBytesAsFile(chatId, fileData.getBody(), fileData.getHeaders().getContentDisposition().getFilename());
-            return;
-        } else if(callbackDataStr.startsWith(BotCommands.DAY_PREFIX)){
-
-            CalendarDataCallbackDto dto = CalendarDataCallbackDto.fromBase64(payload);
-            ResponseEntity<byte[]> fileData = reportsService.getDailyReport(dto);
-
-            if (fileData.getStatusCode() == HttpStatus.NOT_FOUND){
-
-                String message = "Отчёт за период %s не найден"
-                        .formatted(dto.getDate());
-
-                sendText(chatId, message);
-                return;
-
-            }
-
-            sendBytesAsFile(chatId, fileData.getBody(), fileData.getHeaders().getContentDisposition().getFilename());
-            return;
+            messageText = WEEK_PREFIX;
+        } else if (callbackDataStr.startsWith(DAY_PREFIX)) {
+            messageText = DAY_PREFIX;
+        } else {
+            WeeksCalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), WeeksCalendarCallbackDto.class);
+            messageText = callbackData.getReceivedMessage();
         }
-
-        WeeksCalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), WeeksCalendarCallbackDto.class);
-        String messageText = callbackData.getReceivedMessage();
 
         if (handlers.containsKey(messageText)) {
             BaseCallbackHandler handler = handlers.get(messageText);
@@ -243,67 +210,6 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
         sendMessage.setText(text);
         sendMessage.setReplyMarkup(telegramCalendar.createDaysCalendar(year, month, (byte) 0));
-
-        try {
-            execute(sendMessage);
-        } catch (TelegramApiException exception){
-            System.out.println(exception.getMessage());
-        }
-
-    }
-
-    private void editWeeksCalendar(Long chatId, Integer messageId, int yearNew, int monthNew, byte nextShowWeekListState ){
-
-        EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
-        editMessageReplyMarkup.setChatId(chatId);
-        editMessageReplyMarkup.setMessageId(messageId);
-        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createWeeksCalendar((short) yearNew, (byte) monthNew, nextShowWeekListState));
-
-        try {
-            execute(editMessageReplyMarkup);
-        } catch (TelegramApiException e){
-            System.out.println(e.getMessage());
-        }
-
-    }
-
-    private void editDaysCalendar(Long chatId, Integer messageId, int yearNew, int monthNew, byte nextShowWeekListState ){
-
-        EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
-        editMessageReplyMarkup.setChatId(chatId);
-        editMessageReplyMarkup.setMessageId(messageId);
-        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createDaysCalendar((short) yearNew, (byte) monthNew, nextShowWeekListState));
-
-        try {
-            execute(editMessageReplyMarkup);
-        } catch (TelegramApiException e){
-            System.out.println(e.getMessage());
-        }
-
-    }
-
-    private void sendBytesAsFile(Long chatId, byte[] bytes, String fileName){
-
-        ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes);
-        InputFile inputFile = new InputFile(inputStream, fileName);
-
-        SendDocument sendDocument = SendDocument.builder()
-                .chatId(chatId)
-                .document(inputFile)
-                .build();
-
-        try {
-            execute(sendDocument);
-        } catch (TelegramApiException e){
-            System.out.println(e.getMessage());
-        }
-    }
-
-    private void  sendText (long chatId, String text){
-
-        SendMessage sendMessage = new SendMessage();
-        sendMessage.setChatId(chatId);
-        sendMessage.setText(text);
 
         try {
             execute(sendMessage);

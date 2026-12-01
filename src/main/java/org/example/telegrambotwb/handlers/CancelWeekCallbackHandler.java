@@ -7,12 +7,11 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
 
 import static org.example.telegrambotwb.config.bot.BotCommands.CANCEL_PREFIX_WEEKS;
 
 @CallbackMethodAnnotation(CANCEL_PREFIX_WEEKS)
-public class CancelWeekCallbackHandler extends WeekCallbackHandler{
+public class CancelWeekCallbackHandler extends GeneralWeekCallbackHandler {
 
     protected CancelWeekCallbackHandler(JsonMapper jsonMapper) {
         super(jsonMapper);

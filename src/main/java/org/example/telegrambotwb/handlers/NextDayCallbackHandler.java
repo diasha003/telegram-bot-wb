@@ -11,7 +11,7 @@ import java.time.YearMonth;
 import static org.example.telegrambotwb.config.bot.BotCommands.NEXT_PREFIX_DAYS;
 
 @CallbackMethodAnnotation(NEXT_PREFIX_DAYS)
-public class NextDayCallbackHandler extends DayCallbackHandler{
+public class NextDayCallbackHandler extends GeneralDayCallbackHandler {
 
 
     public NextDayCallbackHandler(JsonMapper jsonMapper) {

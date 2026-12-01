@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import static org.example.telegrambotwb.config.bot.BotCommands.CANCEL_PREFIX_DAYS;
 
 @CallbackMethodAnnotation(CANCEL_PREFIX_DAYS)
-public class CancelDayCallbackHandler extends DayCallbackHandler{
+public class CancelDayCallbackHandler extends GeneralDayCallbackHandler {
 
 
     protected CancelDayCallbackHandler(JsonMapper jsonMapper) {

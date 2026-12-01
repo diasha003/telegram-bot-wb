@@ -6,12 +6,10 @@ import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.time.YearMonth;
-
 import static org.example.telegrambotwb.config.bot.BotCommands.TOGGLE_WEEKS_PREFIX;
 
 @CallbackMethodAnnotation(TOGGLE_WEEKS_PREFIX)
-public class ToggleWeekCallbackHandler extends WeekCallbackHandler{
+public class ToggleWeekCallbackHandler extends GeneralWeekCallbackHandler {
 
 
     protected ToggleWeekCallbackHandler(JsonMapper jsonMapper) {

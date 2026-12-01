@@ -10,7 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.YearMonth;
 
 @CallbackMethodAnnotation(BotCommands.NEXT_PREFIX_WEEKS)
-public class NextWeekCallbackHandler extends WeekCallbackHandler {
+public class NextWeekCallbackHandler extends GeneralWeekCallbackHandler {
 
     public NextWeekCallbackHandler(JsonMapper jsonMapper){
         super(jsonMapper);

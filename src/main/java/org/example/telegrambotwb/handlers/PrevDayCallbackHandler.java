@@ -11,7 +11,7 @@ import java.time.YearMonth;
 import static org.example.telegrambotwb.config.bot.BotCommands.PREV_PREFIX_DAYS;
 
 @CallbackMethodAnnotation(PREV_PREFIX_DAYS)
-public class PrevDayCallbackHandler  extends DayCallbackHandler{
+public class PrevDayCallbackHandler  extends GeneralDayCallbackHandler {
 
     protected PrevDayCallbackHandler(JsonMapper jsonMapper) {
         super(jsonMapper);

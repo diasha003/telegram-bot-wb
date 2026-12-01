@@ -11,7 +11,7 @@ import java.time.YearMonth;
 import static org.example.telegrambotwb.config.bot.BotCommands.PREV_PREFIX_WEEKS;
 
 @CallbackMethodAnnotation(PREV_PREFIX_WEEKS)
-public class PrevWeekCallbackHandler extends WeekCallbackHandler{
+public class PrevWeekCallbackHandler extends GeneralWeekCallbackHandler {
 
     public PrevWeekCallbackHandler(JsonMapper jsonMapper){
         super(jsonMapper);
