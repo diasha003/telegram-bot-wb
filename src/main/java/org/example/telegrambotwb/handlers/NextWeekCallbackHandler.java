@@ -12,7 +12,6 @@ import java.time.YearMonth;
 @CallbackMethodAnnotation(BotCommands.NEXT_PREFIX_WEEKS)
 public class NextWeekCallbackHandler extends WeekCallbackHandler {
 
-
     public NextWeekCallbackHandler(JsonMapper jsonMapper){
         super(jsonMapper);
     }
