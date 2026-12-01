@@ -10,6 +10,7 @@ import org.example.telegrambotwb.service.report.ReportsService;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -34,7 +35,6 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private final BotConfig botConfig;
     private final TelegramCalendar telegramCalendar;
     private final JsonMapper jsonMapper;
-    private final ReportsService reportsService;
     private final SubscriptionService subscriptionService;
 
     private final Map<String, BaseCallbackHandler> handlers;
@@ -42,8 +42,8 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private short year;
     private byte month;
 
-    public TelegramBotWB(BotConfig botConfig, TelegramCalendar telegramCalendar, JsonMapper jsonMapper, ReportsService reportsService, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
-        this.reportsService = reportsService;
+    public TelegramBotWB(BotConfig botConfig, TelegramCalendar telegramCalendar, JsonMapper jsonMapper, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
+
         this.subscriptionService = subscriptionService;
 
         this.handlers = handlerList.stream()
@@ -217,16 +217,21 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
         } else{
 
-            SendMessage sendMessage = new SendMessage();
-            sendMessage.setChatId(chatId);
-            sendMessage.setText("У вас нет подписок. Нажмите «Добавить селлера».");
+            InlineKeyboardButton button = InlineKeyboardButton.builder().
+                    text("Добавить селлера")
+                    .callbackData(BotCommands.IGNORE_PREFIX)
+                    .build();
 
-            List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
-            InlineKeyboardButton button = InlineKeyboardButton.builder().text("Добавить селлера").callbackData(BotCommands.IGNORE_PREFIX).build();
-            buttons.add(List.of(button));
-            InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup();
-            markupInline.setKeyboard(buttons);
+            InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup(List.of(List.of(button)));
+
+            SendMessage sendMessage = SendMessage.builder()
+                    .chatId(chatId)
+                    .text("У вас нет подписок. Нажмите «Добавить селлера».")
+                    .replyMarkup(markupInline)
+                    .build();
+
             sendMessage.setReplyMarkup(markupInline);
+
 
             try {
                 execute(sendMessage);

@@ -8,8 +8,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 public abstract class GeneralWeekCallbackHandler extends BaseCallbackHandler {
 
-    protected GeneralWeekCallbackHandler(JsonMapper jsonMapper){
-        super(jsonMapper);
+
+    protected GeneralWeekCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
+        super(jsonMapper, telegramCalendar);
     }
 
     protected void editWeeksCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, int yearNew, int monthNew, byte nextShowWeekListState, String id ){
@@ -17,7 +18,7 @@ public abstract class GeneralWeekCallbackHandler extends BaseCallbackHandler {
         EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
         editMessageReplyMarkup.setChatId(chatId);
         editMessageReplyMarkup.setMessageId(messageId);
-        editMessageReplyMarkup.setReplyMarkup(TelegramCalendar.createWeeksCalendar((short) yearNew, (byte) monthNew, nextShowWeekListState));
+        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createWeeksCalendar((short) yearNew, (byte) monthNew, nextShowWeekListState));
 
         try {
             bot.execute(editMessageReplyMarkup);

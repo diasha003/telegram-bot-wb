@@ -1,5 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
+import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -11,8 +12,9 @@ import static org.example.telegrambotwb.config.bot.BotCommands.TOGGLE_DAYS_PREFI
 @CallbackMethodAnnotation(TOGGLE_DAYS_PREFIX)
 public class ToggleDayCallbackHandler extends GeneralDayCallbackHandler {
 
-    protected ToggleDayCallbackHandler(JsonMapper jsonMapper) {
-        super(jsonMapper);
+
+    protected ToggleDayCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
+        super(jsonMapper, telegramCalendar);
     }
 
     @Override

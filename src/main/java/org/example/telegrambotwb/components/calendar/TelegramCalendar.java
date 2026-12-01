@@ -1,5 +1,6 @@
 package org.example.telegrambotwb.components.calendar;
 
+import lombok.RequiredArgsConstructor;
 import org.example.telegrambotwb.dto.callback.CalendarDataCallbackDto;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
@@ -16,8 +17,9 @@ import java.util.*;
 import static org.example.telegrambotwb.config.bot.BotCommands.*;
 
 @Component
+@RequiredArgsConstructor
 public class TelegramCalendar {
-    private static List<InlineKeyboardButton> createNavigationMenuCalendar(short year, byte month, byte showWeekList, String types){
+    private  List<InlineKeyboardButton> createNavigationMenuCalendar(short year, byte month, byte showWeekList, String types){
         JsonMapper jsonMapper = new JsonMapper();
 
         CalendarCallbackDto calendarCallbackPrevDto = new CalendarCallbackDto("weeks".equals(types) ? PREV_PREFIX_WEEKS : PREV_PREFIX_DAYS, year, month,showWeekList);
@@ -38,7 +40,7 @@ public class TelegramCalendar {
 
     }
 
-    private static InlineKeyboardButton createFooterCalendar(short year, byte month, byte showWeekList, String types){
+    private  InlineKeyboardButton createFooterCalendar(short year, byte month, byte showWeekList, String types){
         JsonMapper jsonMapper = new JsonMapper();
 
         CalendarCallbackDto calendarCallbackCancelDto = new CalendarCallbackDto("weeks".equals(types) ? CANCEL_PREFIX_WEEKS : CANCEL_PREFIX_DAYS, year, month,showWeekList);
@@ -48,13 +50,13 @@ public class TelegramCalendar {
 
     }
 
-    private static InlineKeyboardButton createHeaderCalendar(String resultPeriod, String dropDownText){
+    private  InlineKeyboardButton createHeaderCalendar(String resultPeriod, String dropDownText){
 
         return InlineKeyboardButton.builder().text(dropDownText).callbackData(resultPeriod).build();
 
     }
 
-    public static InlineKeyboardMarkup createWeeksCalendar(short year, byte month, byte showWeekList) {
+    public InlineKeyboardMarkup createWeeksCalendar(short year, byte month, byte showWeekList) {
         JsonMapper jsonMapper = new JsonMapper();
 
         List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
@@ -105,7 +107,7 @@ public class TelegramCalendar {
 
     }
 
-    public static InlineKeyboardMarkup createDaysCalendar(short year, byte month, byte showWeekList){
+    public InlineKeyboardMarkup createDaysCalendar(short year, byte month, byte showWeekList){
         JsonMapper jsonMapper = new JsonMapper();
 
         List<List<InlineKeyboardButton>> buttons = new ArrayList<>();

@@ -1,5 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
+import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.config.bot.BotCommands;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
@@ -12,8 +13,9 @@ import java.time.YearMonth;
 @CallbackMethodAnnotation(BotCommands.NEXT_PREFIX_WEEKS)
 public class NextWeekCallbackHandler extends GeneralWeekCallbackHandler {
 
-    public NextWeekCallbackHandler(JsonMapper jsonMapper){
-        super(jsonMapper);
+
+    protected NextWeekCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
+        super(jsonMapper, telegramCalendar);
     }
 
     @Override

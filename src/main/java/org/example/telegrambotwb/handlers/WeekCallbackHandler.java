@@ -1,5 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
+import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.config.bot.BotCommands;
 import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
@@ -17,10 +18,11 @@ public class WeekCallbackHandler extends GeneralWeekCallbackHandler{
 
     private final ReportsService reportsService;
 
-    protected WeekCallbackHandler(JsonMapper jsonMapper, ReportsService reportsService) {
-        super(jsonMapper);
+    protected WeekCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar, ReportsService reportsService) {
+        super(jsonMapper, telegramCalendar);
         this.reportsService = reportsService;
     }
+
 
     @Override
     public void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery) {

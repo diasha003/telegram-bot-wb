@@ -1,5 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
+import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.send.SendDocument;
@@ -14,10 +15,13 @@ import java.io.ByteArrayInputStream;
 public abstract class BaseCallbackHandler {
 
     protected final JsonMapper jsonMapper;
+    protected final TelegramCalendar telegramCalendar;
 
-    protected BaseCallbackHandler(JsonMapper jsonMapper) {
+    protected BaseCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
         this.jsonMapper = jsonMapper;
+        this.telegramCalendar = telegramCalendar;
     }
+
 
     public abstract void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery);
 

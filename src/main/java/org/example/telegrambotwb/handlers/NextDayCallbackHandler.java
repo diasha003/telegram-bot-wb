@@ -1,5 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
+import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -14,8 +15,8 @@ import static org.example.telegrambotwb.config.bot.BotCommands.NEXT_PREFIX_DAYS;
 public class NextDayCallbackHandler extends GeneralDayCallbackHandler {
 
 
-    public NextDayCallbackHandler(JsonMapper jsonMapper) {
-        super(jsonMapper);
+    protected NextDayCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
+        super(jsonMapper, telegramCalendar);
     }
 
     @Override
