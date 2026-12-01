@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-public class WeeksCalendarCallbackDto {
+public class CalendarCallbackDto {
 
     @JsonProperty("p")
     private String receivedMessage;
@@ -25,7 +25,7 @@ public class WeeksCalendarCallbackDto {
     private byte showWeekList;
 
 
-    public WeeksCalendarCallbackDto(String message){
+    public CalendarCallbackDto(String message){
 
         this.receivedMessage = message;
     }

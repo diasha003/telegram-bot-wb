@@ -1,6 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
-import org.example.telegrambotwb.dto.callback.WeeksCalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -25,7 +25,7 @@ public class CancelDayCallbackHandler extends GeneralDayCallbackHandler {
         short year = (short) now.getYear();
         byte month = (byte) now.getMonth().getValue();
 
-        WeeksCalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), WeeksCalendarCallbackDto.class);
+        CalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), CalendarCallbackDto.class);
 
         Long chatId = callbackQuery.getMessage().getChatId();
         Integer messageId = callbackQuery.getMessage().getMessageId();

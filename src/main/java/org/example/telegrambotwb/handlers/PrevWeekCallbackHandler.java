@@ -1,6 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
-import org.example.telegrambotwb.dto.callback.WeeksCalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -20,7 +20,7 @@ public class PrevWeekCallbackHandler extends GeneralWeekCallbackHandler {
     @Override
     public void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery) {
 
-        WeeksCalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), WeeksCalendarCallbackDto.class);
+        CalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), CalendarCallbackDto.class);
         YearMonth targetDate = YearMonth.of(callbackData.getYear(), callbackData.getMonth()).minusMonths(1);
 
         Long chatId = callbackQuery.getMessage().getChatId();
