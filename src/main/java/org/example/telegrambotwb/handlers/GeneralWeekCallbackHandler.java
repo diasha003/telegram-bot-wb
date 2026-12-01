@@ -4,21 +4,20 @@ import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import tools.jackson.databind.json.JsonMapper;
 
 public abstract class GeneralWeekCallbackHandler extends BaseCallbackHandler {
 
 
-    protected GeneralWeekCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
-        super(jsonMapper, telegramCalendar);
+    protected GeneralWeekCallbackHandler(TelegramCalendar telegramCalendar) {
+        super(telegramCalendar);
     }
 
-    protected void editWeeksCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, int yearNew, int monthNew, byte nextShowWeekListState, String id ){
+    protected void editWeeksCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, Integer yearNew, Integer monthNew, Integer nextShowWeekListState, String id ){
 
         EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
         editMessageReplyMarkup.setChatId(chatId);
         editMessageReplyMarkup.setMessageId(messageId);
-        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createWeeksCalendar((short) yearNew, (byte) monthNew, nextShowWeekListState));
+        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createWeeksCalendar(yearNew, monthNew, nextShowWeekListState));
 
         try {
             bot.execute(editMessageReplyMarkup);

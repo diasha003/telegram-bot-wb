@@ -1,7 +1,6 @@
 package org.example.telegrambotwb.handlers;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
-import org.example.telegrambotwb.config.bot.BotCommands;
 import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.report.ReportsService;
@@ -9,7 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
-import tools.jackson.databind.json.JsonMapper;
+
 
 import static org.example.telegrambotwb.config.bot.BotCommands.WEEK_PREFIX;
 
@@ -18,8 +17,8 @@ public class WeekCallbackHandler extends GeneralWeekCallbackHandler{
 
     private final ReportsService reportsService;
 
-    protected WeekCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar, ReportsService reportsService) {
-        super(jsonMapper, telegramCalendar);
+    protected WeekCallbackHandler(TelegramCalendar telegramCalendar, ReportsService reportsService) {
+        super(telegramCalendar);
         this.reportsService = reportsService;
     }
 
@@ -29,7 +28,7 @@ public class WeekCallbackHandler extends GeneralWeekCallbackHandler{
 
         Long chatId = callbackQuery.getMessage().getChatId();
         String callbackDataStr = callbackQuery.getData();
-        String[] parts = callbackDataStr.split("_");
+        String[] parts = callbackDataStr.split(":");
         String payload = parts[parts.length - 1];
 
         CalendarWeekPeriodCallbackDto dto = CalendarWeekPeriodCallbackDto.fromBase64(payload);

@@ -8,17 +8,14 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.io.ByteArrayInputStream;
 
 public abstract class BaseCallbackHandler {
 
-    protected final JsonMapper jsonMapper;
     protected final TelegramCalendar telegramCalendar;
 
-    protected BaseCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar) {
-        this.jsonMapper = jsonMapper;
+    protected BaseCallbackHandler( TelegramCalendar telegramCalendar) {
         this.telegramCalendar = telegramCalendar;
     }
 

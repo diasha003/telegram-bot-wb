@@ -2,15 +2,13 @@ package org.example.telegrambotwb.bot;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.config.bot.BotConfig;
-import org.example.telegrambotwb.config.bot.BotCommands;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.CalendarDataCallbackDto;
 import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
-import org.example.telegrambotwb.service.report.ReportsService;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
-import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -39,8 +37,8 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     private final Map<String, BaseCallbackHandler> handlers;
 
-    private short year;
-    private byte month;
+    private Integer year;
+    private Integer month;
 
     public TelegramBotWB(BotConfig botConfig, TelegramCalendar telegramCalendar, JsonMapper jsonMapper, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
 
@@ -57,15 +55,15 @@ public class TelegramBotWB extends TelegramLongPollingBot {
                 ));
 
         LocalDate now = LocalDate.now();
-        year = (short) now.getYear();
-        month = (byte) now.getMonth().getValue();
+        year = now.getYear();
+        month = now.getMonth().getValue();
 
         this.botConfig = botConfig;
         this.telegramCalendar = telegramCalendar;
         this.jsonMapper = jsonMapper;
 
         try {
-            this.execute(new SetMyCommands(BotCommands.LIST_OF_COMMAND, new BotCommandScopeDefault(), null));
+            this.execute(new SetMyCommands(LIST_OF_COMMAND, new BotCommandScopeDefault(), null));
         } catch (TelegramApiException exception){
             System.out.println(exception.getMessage());
         }
@@ -109,8 +107,8 @@ public class TelegramBotWB extends TelegramLongPollingBot {
             case "/dailyreports":
                 dailyReportCommand(chatId);
                 break;
-            case "/subcriptionweekly":
-                subscriptionWeeklyReport(chatId);
+            case "/subscribe":
+                subscriptionReport(chatId);
                 break;
             default:
                 System.out.println("unexpected message");
@@ -120,23 +118,15 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     private void handleCallbackQuery(CallbackQuery callbackQuery){
 
-        String messageText;
         String callbackDataStr = callbackQuery.getData();
+        String[] parts = callbackDataStr.split(":");
 
-        if (callbackDataStr.startsWith(BotCommands.WEEK_PREFIX)) {
-            messageText = WEEK_PREFIX;
-        } else if (callbackDataStr.startsWith(DAY_PREFIX)) {
-            messageText = DAY_PREFIX;
-        } else {
-            CalendarCallbackDto callbackData = jsonMapper.readValue(callbackQuery.getData(), CalendarCallbackDto.class);
-            messageText = callbackData.getReceivedMessage();
-        }
+        String messageText = parts[0];
 
         if (handlers.containsKey(messageText)) {
             BaseCallbackHandler handler = handlers.get(messageText);
             handler.handle(this, callbackQuery);
         }
-
 
     }
 
@@ -153,8 +143,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
                         
                         /weeklyreports — Еженедельные отчеты
                         /dailyreports — Ежедневные отчеты
-                        /subscriptionweekly — Подписка на еженедельные отчеты
-                        /subscriptiondaily — Подписка на ежедневные отчеты""";
+                        /subscribe — Подписка на отчеты""";
 
         sendMessage.setText(text);
 
@@ -178,7 +167,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
 
         sendMessage.setText(text);
-        sendMessage.setReplyMarkup(telegramCalendar.createWeeksCalendar(year, month, (byte) 0));
+        sendMessage.setReplyMarkup(telegramCalendar.createWeeksCalendar(year, month, 0));
 
         try {
             execute(sendMessage);
@@ -201,7 +190,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
 
         sendMessage.setText(text);
-        sendMessage.setReplyMarkup(telegramCalendar.createDaysCalendar(year, month, (byte) 0));
+        sendMessage.setReplyMarkup(telegramCalendar.createDaysCalendar(year, month, 0));
 
         try {
             execute(sendMessage);
@@ -211,7 +200,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     }
 
-    private void subscriptionWeeklyReport(Long chatId){
+    private void subscriptionReport(Long chatId){
 
         if (subscriptionService.hasSubscriptions(chatId)){
 
@@ -219,7 +208,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
             InlineKeyboardButton button = InlineKeyboardButton.builder().
                     text("Добавить селлера")
-                    .callbackData(BotCommands.IGNORE_PREFIX)
+                    .callbackData(ADD_SELLER)
                     .build();
 
             InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup(List.of(List.of(button)));
@@ -231,7 +220,6 @@ public class TelegramBotWB extends TelegramLongPollingBot {
                     .build();
 
             sendMessage.setReplyMarkup(markupInline);
-
 
             try {
                 execute(sendMessage);

@@ -9,8 +9,7 @@ public final class BotCommands {
             new BotCommand("/start", "start bot"),
             new BotCommand("/weeklyreports", "weekly"),
             new BotCommand("/dailyreports", "daily"),
-            new BotCommand("/subcriptionweekly", "subscription to receive weekly reports"),
-            new BotCommand("/subcriptiondaily", "subscription to receive daily reports")
+            new BotCommand("/subscribe", "subscription to receive reports")
     );
 
     public static final String IGNORE_PREFIX = "ignore";
@@ -24,5 +23,6 @@ public final class BotCommands {
     public static final String WEEK_PREFIX = "week";
     public static final String TOGGLE_WEEKS_PREFIX = "t_weeks";
     public static final String TOGGLE_DAYS_PREFIX = "t_days";
+    public static final String ADD_SELLER = "add_s";
 
 }

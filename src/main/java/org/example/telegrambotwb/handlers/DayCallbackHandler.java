@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
-import tools.jackson.databind.json.JsonMapper;
 
 import static org.example.telegrambotwb.config.bot.BotCommands.DAY_PREFIX;
 
@@ -17,8 +16,8 @@ public class DayCallbackHandler extends GeneralDayCallbackHandler{
 
     private final ReportsService reportsService;
 
-    protected DayCallbackHandler(JsonMapper jsonMapper, TelegramCalendar telegramCalendar, ReportsService reportsService) {
-        super(jsonMapper, telegramCalendar);
+    protected DayCallbackHandler(TelegramCalendar telegramCalendar, ReportsService reportsService) {
+        super(telegramCalendar);
         this.reportsService = reportsService;
     }
 
@@ -28,7 +27,7 @@ public class DayCallbackHandler extends GeneralDayCallbackHandler{
 
         Long chatId = callbackQuery.getMessage().getChatId();
         String callbackDataStr = callbackQuery.getData();
-        String[] parts = callbackDataStr.split("_");
+        String[] parts = callbackDataStr.split(":");
         String payload = parts[parts.length - 1];
 
         CalendarDataCallbackDto dto = CalendarDataCallbackDto.fromBase64(payload);

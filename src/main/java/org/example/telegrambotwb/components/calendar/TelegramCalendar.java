@@ -7,7 +7,6 @@ import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -19,34 +18,31 @@ import static org.example.telegrambotwb.config.bot.BotCommands.*;
 @Component
 @RequiredArgsConstructor
 public class TelegramCalendar {
-    private  List<InlineKeyboardButton> createNavigationMenuCalendar(short year, byte month, byte showWeekList, String types){
-        JsonMapper jsonMapper = new JsonMapper();
+    private  List<InlineKeyboardButton> createNavigationMenuCalendar(Integer year, Integer month, Integer showWeekList, String types){
 
-        CalendarCallbackDto calendarCallbackPrevDto = new CalendarCallbackDto("weeks".equals(types) ? PREV_PREFIX_WEEKS : PREV_PREFIX_DAYS, year, month,showWeekList);
-        String resultPrev = jsonMapper.writeValueAsString(calendarCallbackPrevDto);
+        CalendarCallbackDto calendarCallbackDto = new CalendarCallbackDto(year, month, showWeekList);
 
-        CalendarCallbackDto calendarCallbackNextDto = new CalendarCallbackDto("weeks".equals(types) ? NEXT_PREFIX_WEEKS : NEXT_PREFIX_DAYS, year, month,showWeekList);
-        String resultNext = jsonMapper.writeValueAsString(calendarCallbackNextDto);
-
-        CalendarCallbackDto calendarCallbackIgnoreDto = new CalendarCallbackDto(IGNORE_PREFIX);
-        String resultIgnore = jsonMapper.writeValueAsString(calendarCallbackIgnoreDto);
-
+        String resultPrev = "weeks".equals(types) ? PREV_PREFIX_WEEKS : PREV_PREFIX_DAYS;
+        String resultNext = "weeks".equals(types) ? NEXT_PREFIX_WEEKS : NEXT_PREFIX_DAYS;
+        String resultIgnore = IGNORE_PREFIX + ":" + calendarCallbackDto.toBase64();
 
         return List.of(
-                InlineKeyboardButton.builder().text("⬅️").callbackData(resultPrev).build(),
+                InlineKeyboardButton.builder().text("⬅️").callbackData(resultPrev+ ":" + calendarCallbackDto.toBase64()).build(),
                 InlineKeyboardButton.builder().text(YearMonth.of(year,month).getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH) + " " + YearMonth.of(year,month).getYear()).callbackData(resultIgnore).build(),
-                InlineKeyboardButton.builder().text("➡️").callbackData(resultNext).build()
+                InlineKeyboardButton.builder().text("➡️").callbackData(resultNext + ":" + calendarCallbackDto.toBase64()).build()
         );
 
     }
 
-    private  InlineKeyboardButton createFooterCalendar(short year, byte month, byte showWeekList, String types){
-        JsonMapper jsonMapper = new JsonMapper();
+    private  InlineKeyboardButton createFooterCalendar(Integer year, Integer month, Integer showWeekList, String types){
 
-        CalendarCallbackDto calendarCallbackCancelDto = new CalendarCallbackDto("weeks".equals(types) ? CANCEL_PREFIX_WEEKS : CANCEL_PREFIX_DAYS, year, month,showWeekList);
-        String resultCancel = jsonMapper.writeValueAsString(calendarCallbackCancelDto);
+        CalendarCallbackDto calendarCallbackCancelDto = new CalendarCallbackDto(year, month, showWeekList);
+        String resultCancel = "weeks".equals(types) ? CANCEL_PREFIX_WEEKS : CANCEL_PREFIX_DAYS;
 
-        return InlineKeyboardButton.builder().text("❌").callbackData(resultCancel).build();
+        return InlineKeyboardButton.builder()
+                .text("❌")
+                .callbackData(resultCancel + ":" + calendarCallbackCancelDto.toBase64())
+                .build();
 
     }
 
@@ -56,15 +52,15 @@ public class TelegramCalendar {
 
     }
 
-    public InlineKeyboardMarkup createWeeksCalendar(short year, byte month, byte showWeekList) {
-        JsonMapper jsonMapper = new JsonMapper();
+    public InlineKeyboardMarkup createWeeksCalendar(Integer year, Integer month, Integer showWeekList) {
 
         List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
 
-        CalendarCallbackDto calendarCallbackPeriodDto = new CalendarCallbackDto(TOGGLE_WEEKS_PREFIX, year, month, showWeekList);
-        String resultPeriod = jsonMapper.writeValueAsString(calendarCallbackPeriodDto);
+        CalendarCallbackDto calendarCallbackPeriodDto = new CalendarCallbackDto(year, month, showWeekList);
+        String result_1 = TOGGLE_WEEKS_PREFIX + ":" + calendarCallbackPeriodDto.toBase64();
+
         String dropDownText = showWeekList == 1 ? "\uD83D\uDD3D Выберите неделю ниже:" : "Выбрать неделю:";
-        buttons.add(List.of(createHeaderCalendar(resultPeriod, dropDownText)));
+        buttons.add(List.of(createHeaderCalendar(result_1, dropDownText)));
 
         //list of weeks
         int countDaysOfMonth = YearMonth.of(year,month).lengthOfMonth();
@@ -85,7 +81,7 @@ public class TelegramCalendar {
                 calendar.setTime(Date.from(instant));
 
                 CalendarWeekPeriodCallbackDto calendarWeekPeriodCallbackDto = new CalendarWeekPeriodCallbackDto(startDayOfWeek, endDayOfWeek);
-                String result = WEEK_PREFIX + "_" + calendarWeekPeriodCallbackDto.toBase64();
+                String result = WEEK_PREFIX + ":" + calendarWeekPeriodCallbackDto.toBase64();
 
                 String buttonText = calendar.get(Calendar.WEEK_OF_YEAR) + " неделя (" + startDayOfWeek.format(formatter) + " - " + endDayOfWeek.format(formatter) + ")";
                 buttons.add(List.of(
@@ -107,13 +103,13 @@ public class TelegramCalendar {
 
     }
 
-    public InlineKeyboardMarkup createDaysCalendar(short year, byte month, byte showWeekList){
-        JsonMapper jsonMapper = new JsonMapper();
+    public InlineKeyboardMarkup createDaysCalendar(Integer year, Integer month, Integer showWeekList){
 
         List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
 
-        CalendarCallbackDto calendarCallbackPeriodDto = new CalendarCallbackDto(TOGGLE_DAYS_PREFIX, year, month, showWeekList);
-        String resultPeriod = jsonMapper.writeValueAsString(calendarCallbackPeriodDto);
+        CalendarCallbackDto calendarCallbackPeriodDto = new CalendarCallbackDto(year, month, showWeekList);
+        String resultPeriod = TOGGLE_DAYS_PREFIX + ":" + calendarCallbackPeriodDto.toBase64();
+
         String dropDownText = showWeekList == 1 ? "\uD83D\uDD3D Выберите день ниже:" : "Выбрать день:";
         buttons.add(List.of(createHeaderCalendar(resultPeriod, dropDownText)));
 
@@ -162,7 +158,7 @@ public class TelegramCalendar {
                     } else {
 
                         CalendarDataCallbackDto calendarDataCallbackDtoCallbackDto = new CalendarDataCallbackDto(LocalDate.of(year, month, day));
-                        String result = DAY_PREFIX + "_" + calendarDataCallbackDtoCallbackDto.toBase64();
+                        String result = DAY_PREFIX + ":" + calendarDataCallbackDtoCallbackDto.toBase64();
 
                         daysWeekButton.add(InlineKeyboardButton.builder().
                                 text(String.valueOf(day))
