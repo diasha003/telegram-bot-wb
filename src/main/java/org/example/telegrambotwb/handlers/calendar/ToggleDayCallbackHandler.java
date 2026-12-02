@@ -1,4 +1,4 @@
-package org.example.telegrambotwb.handlers;
+package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
@@ -6,13 +6,13 @@ import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 
-import static org.example.telegrambotwb.config.bot.BotCommands.TOGGLE_WEEKS_PREFIX;
+import static org.example.telegrambotwb.config.bot.BotCommands.TOGGLE_DAYS_PREFIX;
 
-@CallbackMethodAnnotation(TOGGLE_WEEKS_PREFIX)
-public class ToggleWeekCallbackHandler extends GeneralWeekCallbackHandler {
+@CallbackMethodAnnotation(TOGGLE_DAYS_PREFIX)
+public class ToggleDayCallbackHandler extends GeneralDayCallbackHandler {
 
 
-    protected ToggleWeekCallbackHandler(TelegramCalendar telegramCalendar) {
+    protected ToggleDayCallbackHandler(TelegramCalendar telegramCalendar) {
         super(telegramCalendar);
     }
 
@@ -22,13 +22,12 @@ public class ToggleWeekCallbackHandler extends GeneralWeekCallbackHandler {
         String callbackDataStr = callbackQuery.getData();
         String[] parts = callbackDataStr.split(":");
         String payload = parts[parts.length - 1];
-
-        CalendarCallbackDto dto = CalendarCallbackDto.fromBase64(payload);
+        CalendarCallbackDto callbackData = CalendarCallbackDto.fromBase64(payload);
 
         Long chatId = callbackQuery.getMessage().getChatId();
         Integer messageId = callbackQuery.getMessage().getMessageId();
 
-        editWeeksCalendar(bot, chatId, messageId, dto.getYear(), dto.getMonth(), (dto.getShowWeekList() == 1 ? 0: 1), callbackQuery.getId());
+        editDaysCalendar(bot, chatId, messageId, callbackData.getYear(), callbackData.getMonth(),  (callbackData.getShowWeekList() == 1 ? 0: 1), callbackQuery.getId());
 
     }
 }

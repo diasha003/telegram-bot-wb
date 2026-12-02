@@ -1,4 +1,4 @@
-package org.example.telegrambotwb.handlers;
+package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;

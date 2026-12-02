@@ -13,13 +13,6 @@ import java.io.ByteArrayInputStream;
 
 public abstract class BaseCallbackHandler {
 
-    protected final TelegramCalendar telegramCalendar;
-
-    protected BaseCallbackHandler( TelegramCalendar telegramCalendar) {
-        this.telegramCalendar = telegramCalendar;
-    }
-
-
     public abstract void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery);
 
     protected void answerCallback(TelegramLongPollingBot bot, String id) {
@@ -47,7 +40,6 @@ public abstract class BaseCallbackHandler {
             System.out.println(e.getMessage());
         }
     }
-
 
     protected void  sendText (TelegramLongPollingBot bot, long chatId, String text, String id){
 

@@ -5,7 +5,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class Subscription {
 
-
     public void sendNoSubscriptionsMessage(){
 
     }

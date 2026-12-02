@@ -1,6 +1,7 @@
-package org.example.telegrambotwb.handlers;
+package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
+import org.example.telegrambotwb.config.bot.BotCommands;
 import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
@@ -8,13 +9,11 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 
 import java.time.YearMonth;
 
-import static org.example.telegrambotwb.config.bot.BotCommands.NEXT_PREFIX_DAYS;
-
-@CallbackMethodAnnotation(NEXT_PREFIX_DAYS)
-public class NextDayCallbackHandler extends GeneralDayCallbackHandler {
+@CallbackMethodAnnotation(BotCommands.NEXT_PREFIX_WEEKS)
+public class NextWeekCallbackHandler extends GeneralWeekCallbackHandler {
 
 
-    protected NextDayCallbackHandler(TelegramCalendar telegramCalendar) {
+    protected NextWeekCallbackHandler(TelegramCalendar telegramCalendar) {
         super(telegramCalendar);
     }
 
@@ -24,7 +23,6 @@ public class NextDayCallbackHandler extends GeneralDayCallbackHandler {
         String callbackDataStr = callbackQuery.getData();
         String[] parts = callbackDataStr.split(":");
         String payload = parts[parts.length - 1];
-
         CalendarCallbackDto callbackData = CalendarCallbackDto.fromBase64(payload);
 
         YearMonth targetDate = YearMonth.of(callbackData.getYear(), callbackData.getMonth()).plusMonths(1);
@@ -32,8 +30,7 @@ public class NextDayCallbackHandler extends GeneralDayCallbackHandler {
         Long chatId = callbackQuery.getMessage().getChatId();
         Integer messageId = callbackQuery.getMessage().getMessageId();
 
-        editDaysCalendar(bot, chatId, messageId, targetDate.getYear(), targetDate.getMonth().getValue(), callbackData.getShowWeekList(), callbackQuery.getId());
-
+        editWeeksCalendar(bot, chatId, messageId, targetDate.getYear(), targetDate.getMonth().getValue(), callbackData.getShowWeekList(), callbackQuery.getId());
 
     }
 }

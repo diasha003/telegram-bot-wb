@@ -2,8 +2,6 @@ package org.example.telegrambotwb.bot;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.config.bot.BotConfig;
-import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
-import org.example.telegrambotwb.dto.callback.CalendarDataCallbackDto;
 import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
@@ -32,7 +30,6 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     private final BotConfig botConfig;
     private final TelegramCalendar telegramCalendar;
-    private final JsonMapper jsonMapper;
     private final SubscriptionService subscriptionService;
 
     private final Map<String, BaseCallbackHandler> handlers;
@@ -40,7 +37,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private Integer year;
     private Integer month;
 
-    public TelegramBotWB(BotConfig botConfig, TelegramCalendar telegramCalendar, JsonMapper jsonMapper, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
+    public TelegramBotWB (BotConfig botConfig, TelegramCalendar telegramCalendar, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
 
         this.subscriptionService = subscriptionService;
 
@@ -60,7 +57,6 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
         this.botConfig = botConfig;
         this.telegramCalendar = telegramCalendar;
-        this.jsonMapper = jsonMapper;
 
         try {
             this.execute(new SetMyCommands(LIST_OF_COMMAND, new BotCommandScopeDefault(), null));
