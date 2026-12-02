@@ -5,8 +5,6 @@ import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
 import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;

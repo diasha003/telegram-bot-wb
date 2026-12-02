@@ -1,16 +1,11 @@
 package org.example.telegrambotwb.service.subscription;
 
 
-import exception.SellerNotFoundException;
-import javassist.NotFoundException;
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
 import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.repository.SubscriptionRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
