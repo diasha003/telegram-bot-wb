@@ -7,6 +7,7 @@ import org.telegram.telegrambots.meta.api.methods.send.SendDocument;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.InputFile;
+import org.telegram.telegrambots.meta.api.objects.Message;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.io.ByteArrayInputStream;
@@ -14,6 +15,10 @@ import java.io.ByteArrayInputStream;
 public abstract class BaseCallbackHandler {
 
     public abstract void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery);
+
+    public void handleInput(TelegramLongPollingBot bot, Message message){
+
+    }
 
     protected void answerCallback(TelegramLongPollingBot bot, String id) {
         try {

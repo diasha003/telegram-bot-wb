@@ -15,10 +15,10 @@ import org.telegram.telegrambots.meta.api.objects.commands.scope.BotCommandScope
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDate;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -33,6 +33,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private final SubscriptionService subscriptionService;
 
     private final Map<String, BaseCallbackHandler> handlers;
+    private final Map<Long, BaseCallbackHandler> awaitingInput = new ConcurrentHashMap<>();
 
     private Integer year;
     private Integer month;
@@ -67,26 +68,37 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     }
 
 
-        @Override
+    @Override
     public void onUpdateReceived(Update update) {
 
-        Long chatId;
-        String messageText;
 
-        if(update.hasMessage()){
+        if(update.hasMessage()  && update.getMessage().hasText()){
 
-            chatId = update.getMessage().getChatId();
+            Long chatId = update.getMessage().getChatId();
+            String messageText = update.getMessage().getText();
 
-            if(update.getMessage().hasText()){
-                messageText = update.getMessage().getText();
+            if(messageText.startsWith("/")){
+                awaitingInput.remove(chatId);
                 handleCommand(messageText, chatId);
+                return;
             }
+
+            BaseCallbackHandler pendingHandler  = awaitingInput.remove(chatId);
+            if (pendingHandler  != null){
+                pendingHandler.handleInput(this, update.getMessage());
+                return;
+            }
+
+
+            handleCommand(messageText, chatId);
 
         } else if (update.hasCallbackQuery()){
 
+            awaitingInput.remove(update.getCallbackQuery().getMessage().getChatId());
             handleCallbackQuery(update.getCallbackQuery());
 
         }
+
     }
 
 
@@ -225,6 +237,24 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
         }
 
+
+    }
+
+    public void waitForInput(Long chatId, BaseCallbackHandler handler){
+        awaitingInput.put(chatId, handler);
+    }
+
+    public void customSendMessage(Long chatId, String text){
+
+        SendMessage sendMessage = new SendMessage();
+        sendMessage.setChatId(chatId);
+        sendMessage.setText(text);
+
+        try {
+            execute(sendMessage);
+        } catch (TelegramApiException exception){
+            System.out.println(exception.getMessage());
+        }
 
     }
 
