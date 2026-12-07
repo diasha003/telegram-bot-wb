@@ -6,54 +6,55 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Table(name = "subscriptions")
 @Entity
 public class Subscription {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
+    private Long id;
 
-    @Column(name = "chat_Id")
+    @Getter
+    @Column(name = "chat_id", nullable = false)
     @NotNull
     private Long chatId;
 
-    @Column(name = "seller_id")
+    @Getter
+    @Column(name = "seller_id", nullable = false)
     @NotNull
-    private Long sellerId;
+    private UUID sellerId;
+
+    @Getter
+    @Column(name = "seller_name", nullable = false)
+    @NotNull
+    private String sellerName;
 
     @Setter
     @Getter
-    @Column(name = "type")
+    @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull
     private ReportType reportType;
 
+
     public Subscription() {
     }
 
-    public Subscription(int id, long chatId, long sellerId, ReportType reportType) {
+    public Subscription(Long id, Long chatId, UUID sellerId, String sellerName, ReportType reportType) {
         this.id = id;
         this.chatId = chatId;
         this.sellerId = sellerId;
+        this.sellerName = sellerName;
         this.reportType = reportType;
     }
 
-
-    public long getChatId() {
-        return chatId;
-    }
-
-    public long getSellerId() {
-        return sellerId;
-    }
-
-    public void setChatId(long chatId) {
+    public Subscription(Long chatId, UUID sellerId, String sellerName,ReportType reportType) {;
         this.chatId = chatId;
-    }
-
-    public void setSellerId(long sellerId) {
         this.sellerId = sellerId;
+        this.sellerName = sellerName;
+        this.reportType = reportType;
     }
 
 }

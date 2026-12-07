@@ -1,7 +1,9 @@
 package org.example.telegrambotwb.bot;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
+import org.example.telegrambotwb.components.subscription.MenuSubscription;
 import org.example.telegrambotwb.config.bot.BotConfig;
+import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
@@ -29,7 +31,11 @@ import static org.example.telegrambotwb.config.bot.BotCommands.*;
 public class TelegramBotWB extends TelegramLongPollingBot {
 
     private final BotConfig botConfig;
+
     private final TelegramCalendar telegramCalendar;
+    private final MenuSubscription menuSubscription;
+
+
     private final SubscriptionService subscriptionService;
 
     private final Map<String, BaseCallbackHandler> handlers;
@@ -38,7 +44,8 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private Integer year;
     private Integer month;
 
-    public TelegramBotWB (BotConfig botConfig, TelegramCalendar telegramCalendar, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
+    public TelegramBotWB (BotConfig botConfig, TelegramCalendar telegramCalendar, MenuSubscription menuSubscription, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
+        this.menuSubscription = menuSubscription;
 
         this.subscriptionService = subscriptionService;
 
@@ -210,31 +217,28 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     private void subscriptionReport(Long chatId){
 
-        if (subscriptionService.hasSubscriptions(chatId)){
+        Map<String, List<Subscription>> subscriptions = subscriptionService.hasSubscriptions(chatId);
+        SendMessage sendMessage = new SendMessage();
+
+        if (subscriptions.isEmpty()){
+
+            sendMessage.setChatId(chatId);
+            sendMessage.setText("У вас нет подписок. Нажмите «Добавить селлера».");
+            sendMessage.setReplyMarkup(menuSubscription.createMenuSubscription(subscriptions));
 
         } else{
 
-            InlineKeyboardButton button = InlineKeyboardButton.builder().
-                    text("Добавить селлера")
-                    .callbackData(ADD_SELLER)
-                    .build();
+            sendMessage.setChatId(chatId);
+            String text = "Нажмите на тип уведомлений, чтобы подписаться или отписаться. ✅ — подписка активна. Имя селлера — отписаться от него полностью.";
+            sendMessage.setText(text);
+            sendMessage.setReplyMarkup(menuSubscription.createMenuSubscription(subscriptions));
 
-            InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup(List.of(List.of(button)));
+        }
 
-            SendMessage sendMessage = SendMessage.builder()
-                    .chatId(chatId)
-                    .text("У вас нет подписок. Нажмите «Добавить селлера».")
-                    .replyMarkup(markupInline)
-                    .build();
-
-            sendMessage.setReplyMarkup(markupInline);
-
-            try {
-                execute(sendMessage);
-            } catch (TelegramApiException exception){
-                System.out.println(exception.getMessage());
-            }
-
+        try {
+            execute(sendMessage);
+        } catch (TelegramApiException exception){
+            System.out.println(exception.getMessage());
         }
 
 

@@ -2,6 +2,7 @@ package org.example.telegrambotwb.handlers.subscription;
 
 import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
+import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
@@ -9,7 +10,9 @@ import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER;
 
@@ -44,29 +47,36 @@ public class AddSellerCallbackHandler extends BaseCallbackHandler {
             return;
         }
 
-        if (message.hasText() && message.getText().matches(".*[a-zA-Zа-яА-Я0-9].*")) {
-
-            String text = message.getText();
-
-            try {
-
-                Optional<InfoSellerResponseDto> response  = subscriptionService.checkPresenceSeller(text);
-                //InfoSellerResponseDto seller = response.get();
-
-            } catch (Exception e){
-
-                System.out.println(e.getMessage());
-                myBot.customSendMessage(chatId, "Некорректный id селлера. Пришлите ещё раз, пожалуйста");
-                myBot.waitForInput(chatId, this);
-            }
-
-
-
-        } else {
-
+        if (!message.hasText() && !message.getText().matches(".*[a-zA-Zа-яА-Я0-9].*")) {
             myBot.customSendMessage(chatId, "Пожалуйста, отправьте данные текстом");
             myBot.waitForInput(chatId, this);
-
+            return;
         }
+
+        String sellerId = message.getText();
+
+        try {
+
+            Optional<InfoSellerResponseDto> response  = subscriptionService.checkPresenceSeller(sellerId);
+
+            if(response.isEmpty()){
+                myBot.customSendMessage(chatId, "Некорректный id селлера. Пришлите ещё раз, пожалуйста");
+                myBot.waitForInput(chatId, this);
+                return;
+            }
+
+            InfoSellerResponseDto seller = response.get();
+            Optional<List<Subscription>> savedSubscriptions = subscriptionService.addSubscription(chatId, UUID.fromString(sellerId), seller.getSellerName());
+
+            if(savedSubscriptions.isEmpty()){
+                myBot.customSendMessage(chatId, "Подписка на данного селлера уже активна");
+            }
+
+        } catch (Exception e){
+            myBot.customSendMessage(chatId, "Сервис временно недоступен, попробуйте позже");
+        }
+
+
+
     }
 }
