@@ -40,7 +40,18 @@ public class SubscriptionWeeklyMenuCallbackHandler extends BaseSubscriptionMenuC
 
 
         SubscriptionCallbackDto dto = SubscriptionCallbackDto.fromBase64(payload);
-        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteByReportTypeAndGetSubscriptions(dto.getChatId(), dto.getSellerId(), ReportType.WEEKLY);
+
+        Optional<List<Subscription>> updateSubscriptionList = Optional.empty();
+
+        if(subscriptionService.existsSubscription(dto.getChatId(), dto.getSellerId(), ReportType.WEEKLY)){
+
+            updateSubscriptionList = subscriptionService.deleteByReportTypeAndGetSubscriptions(dto.getChatId(), dto.getSellerId(), ReportType.WEEKLY);
+
+        } else {
+
+            updateSubscriptionList = subscriptionService.addByReportTypeAndGetSubscriptions(dto.getChatId(), dto.getSellerId(), ReportType.WEEKLY);
+
+        }
 
         if(updateSubscriptionList.isEmpty()){
             myBot.customSendMessage(chatId, "Активных подписок нет");
