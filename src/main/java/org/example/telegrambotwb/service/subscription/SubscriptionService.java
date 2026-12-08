@@ -1,7 +1,6 @@
 package org.example.telegrambotwb.service.subscription;
 
 
-import jakarta.transaction.Transactional;
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
 import org.example.telegrambotwb.entity.subscription.ReportType;
 import org.example.telegrambotwb.entity.subscription.Subscription;
@@ -10,6 +9,7 @@ import org.example.telegrambotwb.repository.SubscriptionRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -96,7 +96,9 @@ public class SubscriptionService {
             return Optional.empty();
         }
 
-       return Optional.of(subscriptionRepository.saveAll(subscriptions));
+        subscriptionRepository.saveAll(subscriptions);
+
+        return Optional.of(subscriptionRepository.findAll());
 
     }
 

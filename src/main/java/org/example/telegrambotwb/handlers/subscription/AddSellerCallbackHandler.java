@@ -1,27 +1,33 @@
 package org.example.telegrambotwb.handlers.subscription;
 
 import org.example.telegrambotwb.bot.TelegramBotWB;
+import org.example.telegrambotwb.components.subscription.MenuSubscription;
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
 import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER;
 
 @CallbackMethodAnnotation(ADD_SELLER)
-public class AddSellerCallbackHandler extends BaseCallbackHandler {
+public class AddSellerCallbackHandler extends GeneralSubscriptionCallbackHandler {
 
     private final SubscriptionService subscriptionService;
 
-    public AddSellerCallbackHandler(SubscriptionService subscriptionService) {
+
+    protected AddSellerCallbackHandler(MenuSubscription menuSubscription, SubscriptionService subscriptionService) {
+        super(menuSubscription);
         this.subscriptionService = subscriptionService;
     }
 
@@ -70,7 +76,10 @@ public class AddSellerCallbackHandler extends BaseCallbackHandler {
 
             if(savedSubscriptions.isEmpty()){
                 myBot.customSendMessage(chatId, "Подписка на данного селлера уже активна");
+                return;
             }
+
+            updateMenuSubscription(bot, chatId, savedSubscriptions.get().stream().collect(Collectors.groupingBy(Subscription::getSellerName)), "Нажмите на тип уведомлений, чтобы подписаться или отписаться. ✅ — подписка активна. Имя селлера — отписаться от него полностью.");
 
         } catch (Exception e){
             myBot.customSendMessage(chatId, "Сервис временно недоступен, попробуйте позже");
