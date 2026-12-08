@@ -37,7 +37,6 @@ public class SubscriptionService {
     public Map<String, List<Subscription>> hasSubscriptions(Long chatId){
 
         List<Subscription> subscriptions= subscriptionRepository.findByChatId(chatId);
-
         return subscriptions.stream().collect(Collectors.groupingBy(Subscription::getSellerName));
 
     }
@@ -105,7 +104,7 @@ public class SubscriptionService {
     @Transactional
     public Optional<List<Subscription>> deleteSelectedSubscription(Long chatId, UUID sellerId, String reportType){
 
-        List<Subscription> activeSubscriptions = subscriptionRepository.deleteByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.valueOf(reportType));
+        subscriptionRepository.deleteByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.valueOf(reportType));
         return Optional.of(subscriptionRepository.findAll());
     }
 

@@ -22,22 +22,41 @@ public class MenuSubscription {
 
         if(!subscriptions.isEmpty()){
 
-            subscriptions.forEach((key, value) -> {
+            subscriptions.forEach((sellerName, sellerSubscriptions) -> {
 
                 List<InlineKeyboardButton> sellerMenuBar = new ArrayList<>();
+                Set<ReportType> activeReportType = new HashSet<>();
 
-                sellerMenuBar.add(InlineKeyboardButton.builder().text(key).callbackData(IGNORE_PREFIX).build());
+                sellerMenuBar.add(InlineKeyboardButton.builder().text(sellerName).callbackData(IGNORE_PREFIX).build());
 
-                for(Subscription subscription : value){
+                for (Subscription subscription : sellerSubscriptions){
 
-                    SubscriptionCallbackDto subscriptionCallbackDto = new SubscriptionCallbackDto(subscription.getChatId(), subscription.getSellerId());
-                    String callbackType = (subscription.getReportType() == ReportType.DAILY) ? DAILY_SUBSCRIPTION_REPORT_PREFIX : WEEKLY_SUBSCRIPTION_REPORT_PREFIX;
-                    String resultCallback = callbackType + ":" + subscriptionCallbackDto.toBase64();
+                    if(subscription.getReportType() != null){
+                        activeReportType.add(subscription.getReportType());
+                    }
+
+                }
+
+                Long chatId = sellerSubscriptions.getFirst().getChatId();
+                UUID sellerId = sellerSubscriptions.getFirst().getSellerId();
+
+                SubscriptionCallbackDto callbackDto = new SubscriptionCallbackDto(chatId, sellerId);
+                String encodedDto = callbackDto.toBase64();
+
+
+                for(ReportType reportType: List.of(ReportType.DAILY, ReportType.WEEKLY)){
+
+                    boolean isActive = activeReportType.contains(reportType);
+
+                    String prefix = (reportType == ReportType.DAILY) ? DAILY_SUBSCRIPTION_REPORT_PREFIX : WEEKLY_SUBSCRIPTION_REPORT_PREFIX;
+                    String baseLabel = (reportType == ReportType.DAILY) ? "Ежедневные" : "Еженедельные";
+                    String buttonText = isActive ? "✅ " + baseLabel : baseLabel;
+
 
                     sellerMenuBar.add(InlineKeyboardButton
                             .builder()
-                            .text(subscription.getReportType() == ReportType.DAILY ? "✅ Ежедневные" :"✅ Еженедельные")
-                            .callbackData(resultCallback).build());
+                            .text(buttonText)
+                            .callbackData(prefix + ":" + encodedDto).build());
 
                 }
 

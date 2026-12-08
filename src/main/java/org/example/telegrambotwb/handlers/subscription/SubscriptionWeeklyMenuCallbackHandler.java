@@ -3,7 +3,6 @@ package org.example.telegrambotwb.handlers.subscription;
 import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.components.subscription.MenuSubscription;
 import org.example.telegrambotwb.dto.callback.subscription.SubscriptionCallbackDto;
-import org.example.telegrambotwb.entity.subscription.ReportType;
 import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
