@@ -102,10 +102,31 @@ public class SubscriptionService {
     }
 
     @Transactional
-    public Optional<List<Subscription>> deleteSelectedSubscription(Long chatId, UUID sellerId, String reportType){
+    public Optional<List<Subscription>> deleteSelectedSubscriptionByReportType(Long chatId, UUID sellerId, String reportType){
 
         subscriptionRepository.deleteByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.valueOf(reportType));
-        return Optional.of(subscriptionRepository.findAll());
+
+        List<Subscription> actualeSubscriptionList = subscriptionRepository.findAll();
+
+        if(actualeSubscriptionList.isEmpty()){
+            return Optional.empty();
+        }
+
+        return Optional.of(actualeSubscriptionList);
+    }
+
+    @Transactional
+    public Optional<List<Subscription>> deleteSelectedSubscriptionBySeller(Long chatId, UUID sellerId){
+
+        subscriptionRepository.deleteByChatIdAndSellerId(chatId, sellerId);
+
+        List<Subscription> actualeSubscriptionList = subscriptionRepository.findAll();
+
+        if(actualeSubscriptionList.isEmpty()){
+            return Optional.empty();
+        }
+
+        return Optional.of(actualeSubscriptionList);
     }
 
 

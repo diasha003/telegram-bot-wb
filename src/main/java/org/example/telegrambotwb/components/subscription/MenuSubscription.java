@@ -27,7 +27,13 @@ public class MenuSubscription {
                 List<InlineKeyboardButton> sellerMenuBar = new ArrayList<>();
                 Set<ReportType> activeReportType = new HashSet<>();
 
-                sellerMenuBar.add(InlineKeyboardButton.builder().text(sellerName).callbackData(IGNORE_PREFIX).build());
+                Long chatId = sellerSubscriptions.getFirst().getChatId();
+                UUID sellerId = sellerSubscriptions.getFirst().getSellerId();
+
+                SubscriptionCallbackDto callbackDto = new SubscriptionCallbackDto(chatId, sellerId);
+                String encodedDto = callbackDto.toBase64();
+
+                sellerMenuBar.add(InlineKeyboardButton.builder().text(sellerName).callbackData(SELLER_SUBSCRIPTION_REPORT_PREFIX + ":" + encodedDto).build());
 
                 for (Subscription subscription : sellerSubscriptions){
 
@@ -36,13 +42,6 @@ public class MenuSubscription {
                     }
 
                 }
-
-                Long chatId = sellerSubscriptions.getFirst().getChatId();
-                UUID sellerId = sellerSubscriptions.getFirst().getSellerId();
-
-                SubscriptionCallbackDto callbackDto = new SubscriptionCallbackDto(chatId, sellerId);
-                String encodedDto = callbackDto.toBase64();
-
 
                 for(ReportType reportType: List.of(ReportType.DAILY, ReportType.WEEKLY)){
 

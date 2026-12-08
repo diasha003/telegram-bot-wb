@@ -26,4 +26,5 @@ public final class BotCommands {
     public static final String ADD_SELLER_PREFIX = "add_s";
     public static final String DAILY_SUBSCRIPTION_REPORT_PREFIX = "d_rep";
     public static final String WEEKLY_SUBSCRIPTION_REPORT_PREFIX = "w_rep";
+    public static final String SELLER_SUBSCRIPTION_REPORT_PREFIX = "rep";
 }

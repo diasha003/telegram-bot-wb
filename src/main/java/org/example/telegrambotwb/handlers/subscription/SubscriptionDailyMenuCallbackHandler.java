@@ -40,8 +40,7 @@ public class SubscriptionDailyMenuCallbackHandler extends BaseSubscriptionMenuCa
 
 
         SubscriptionCallbackDto dto = SubscriptionCallbackDto.fromBase64(payload);
-
-        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteSelectedSubscription(dto.getChatId(), dto.getSellerId(), "DAILY");
+        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteSelectedSubscriptionByReportType(dto.getChatId(), dto.getSellerId(), "DAILY");
 
         if(updateSubscriptionList.isEmpty()){
             myBot.customSendMessage(chatId, "Активных подписок нет");
