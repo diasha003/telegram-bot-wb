@@ -1,4 +1,4 @@
-package org.example.telegrambotwb.dto.callback;
+package org.example.telegrambotwb.dto.callback.calendar;
 
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -9,7 +9,6 @@ import org.apache.commons.codec.binary.Base64;
 
 import java.io.Serializable;
 import java.nio.ByteBuffer;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 

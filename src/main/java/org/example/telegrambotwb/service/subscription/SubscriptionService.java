@@ -102,6 +102,13 @@ public class SubscriptionService {
 
     }
 
+    @Transactional
+    public Optional<List<Subscription>> deleteSelectedSubscription(Long chatId, UUID sellerId, String reportType){
+
+        List<Subscription> activeSubscriptions = subscriptionRepository.deleteByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.valueOf(reportType));
+        return Optional.of(subscriptionRepository.findAll());
+    }
+
 
     private boolean isValidUuid(String id){
 

@@ -16,5 +16,7 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     Boolean existsByChatIdAndSellerIdAndReportType(Long chatId, UUID sellerId, ReportType reportType);
 
+    List<Subscription> deleteByChatIdAndSellerIdAndReportType(Long chatId, UUID sellerId, ReportType reportType);
+
 
 }

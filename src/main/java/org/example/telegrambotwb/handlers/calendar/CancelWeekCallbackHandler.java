@@ -1,7 +1,7 @@
 package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
-import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import static org.example.telegrambotwb.config.bot.BotCommands.CANCEL_PREFIX_WEEKS;
 
 @CallbackMethodAnnotation(CANCEL_PREFIX_WEEKS)
-public class CancelWeekCallbackHandler extends GeneralWeekCallbackHandler {
+public class CancelWeekCallbackHandler extends BaseWeekCallbackHandler {
 
 
     protected CancelWeekCallbackHandler(TelegramCalendar telegramCalendar) {

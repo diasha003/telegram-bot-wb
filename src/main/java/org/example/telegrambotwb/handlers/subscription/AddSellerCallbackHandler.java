@@ -4,24 +4,21 @@ import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.components.subscription.MenuSubscription;
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
 import org.example.telegrambotwb.entity.subscription.Subscription;
-import org.example.telegrambotwb.handlers.BaseCallbackHandler;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
-import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER;
+import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER_PREFIX;
 
-@CallbackMethodAnnotation(ADD_SELLER)
-public class AddSellerCallbackHandler extends GeneralSubscriptionCallbackHandler {
+@CallbackMethodAnnotation(ADD_SELLER_PREFIX)
+public class AddSellerCallbackHandler extends BaseSubscriptionMenuCallbackHandler {
 
     private final SubscriptionService subscriptionService;
 

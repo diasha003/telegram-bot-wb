@@ -1,32 +1,28 @@
 package org.example.telegrambotwb.components.subscription;
 
+import org.example.telegrambotwb.dto.callback.subscription.SubscriptionCallbackDto;
 import org.example.telegrambotwb.entity.subscription.ReportType;
 import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.springframework.stereotype.Component;
-import org.telegram.telegrambots.bots.TelegramLongPollingBot;
-import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.util.*;
-import java.util.function.BiConsumer;
 
-import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER;
-import static org.example.telegrambotwb.config.bot.BotCommands.IGNORE_PREFIX;
+import static org.example.telegrambotwb.config.bot.BotCommands.*;
 
 
 @Component
 public class MenuSubscription {
 
-    public InlineKeyboardMarkup createMenuSubscription(Map<String, List<Subscription>> uuidListMap){
+    public InlineKeyboardMarkup createMenuSubscription(Map<String, List<Subscription>> subscriptions){
 
         InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
 
-        if(!uuidListMap.isEmpty()){
+        if(!subscriptions.isEmpty()){
 
-            uuidListMap.forEach((key, value) -> {
+            subscriptions.forEach((key, value) -> {
 
                 List<InlineKeyboardButton> sellerMenuBar = new ArrayList<>();
 
@@ -34,10 +30,14 @@ public class MenuSubscription {
 
                 for(Subscription subscription : value){
 
+                    SubscriptionCallbackDto subscriptionCallbackDto = new SubscriptionCallbackDto(subscription.getChatId(), subscription.getSellerId());
+                    String callbackType = (subscription.getReportType() == ReportType.DAILY) ? DAILY_REPORT_PREFIX : WEEKLY_REPORT_PREFIX;
+                    String resultCallback = callbackType + ":" + subscriptionCallbackDto.toBase64();
+
                     sellerMenuBar.add(InlineKeyboardButton
                             .builder()
                             .text(subscription.getReportType() == ReportType.DAILY ? "✅ Ежедневные" :"✅ Еженедельные")
-                            .callbackData(IGNORE_PREFIX).build());
+                            .callbackData(resultCallback).build());
 
                 }
 
@@ -49,18 +49,13 @@ public class MenuSubscription {
         buttons.add(List.of(InlineKeyboardButton
                         .builder()
                         .text("Добавить селлера")
-                        .callbackData(ADD_SELLER)
+                        .callbackData(ADD_SELLER_PREFIX)
                         .build()
         ));
 
         markupInline.setKeyboard(buttons);
 
         return markupInline;
-
-    }
-
-
-    public void sendNoSubscriptionsMessage() {
 
     }
 

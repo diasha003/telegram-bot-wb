@@ -1,7 +1,7 @@
 package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
-import org.example.telegrambotwb.dto.callback.CalendarDataCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarDateCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.report.ReportsService;
 import org.springframework.http.HttpStatus;
@@ -12,7 +12,7 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import static org.example.telegrambotwb.config.bot.BotCommands.DAY_PREFIX;
 
 @CallbackMethodAnnotation(DAY_PREFIX)
-public class DayCallbackHandler extends GeneralDayCallbackHandler{
+public class DayCallbackHandler extends BaseDayCallbackHandler {
 
     private final ReportsService reportsService;
 
@@ -30,7 +30,7 @@ public class DayCallbackHandler extends GeneralDayCallbackHandler{
         String[] parts = callbackDataStr.split(":");
         String payload = parts[parts.length - 1];
 
-        CalendarDataCallbackDto dto = CalendarDataCallbackDto.fromBase64(payload);
+        CalendarDateCallbackDto dto = CalendarDateCallbackDto.fromBase64(payload);
         ResponseEntity<byte[]> fileData = reportsService.getDailyReport(dto);
 
         if (fileData.getStatusCode() == HttpStatus.NOT_FOUND){

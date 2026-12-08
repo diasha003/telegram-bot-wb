@@ -1,4 +1,4 @@
-package org.example.telegrambotwb.dto.callback;
+package org.example.telegrambotwb.dto.callback.calendar;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
@@ -13,7 +13,7 @@ import java.util.List;
 
 @AllArgsConstructor
 @Data
-public class CalendarDataCallbackDto implements Serializable {
+public class CalendarDateCallbackDto implements Serializable {
 
 
     @JsonProperty("d")
@@ -29,7 +29,7 @@ public class CalendarDataCallbackDto implements Serializable {
         return new String(Base64.encodeBase64(buffer.array()));
     }
 
-    public static CalendarDataCallbackDto fromBase64(String base64) {
+    public static CalendarDateCallbackDto fromBase64(String base64) {
         byte[] bytes = Base64.decodeBase64(base64);
         ByteBuffer buffer = ByteBuffer.wrap(bytes);
         List<Integer> numbers = new ArrayList<>();
@@ -43,7 +43,7 @@ public class CalendarDataCallbackDto implements Serializable {
         int dateDay = numbers.get(2);
 
 
-        return new CalendarDataCallbackDto(
+        return new CalendarDateCallbackDto(
                 LocalDate.of(dateYear, dateMonth, dateDay));
     }
 

@@ -1,9 +1,9 @@
 package org.example.telegrambotwb.components.calendar;
 
 import lombok.RequiredArgsConstructor;
-import org.example.telegrambotwb.dto.callback.CalendarDataCallbackDto;
-import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
-import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarDateCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarWeekPeriodCallbackDto;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
@@ -157,7 +157,7 @@ public class TelegramCalendar {
 
                     } else {
 
-                        CalendarDataCallbackDto calendarDataCallbackDtoCallbackDto = new CalendarDataCallbackDto(LocalDate.of(year, month, day));
+                        CalendarDateCallbackDto calendarDataCallbackDtoCallbackDto = new CalendarDateCallbackDto(LocalDate.of(year, month, day));
                         String result = DAY_PREFIX + ":" + calendarDataCallbackDtoCallbackDto.toBase64();
 
                         daysWeekButton.add(InlineKeyboardButton.builder().

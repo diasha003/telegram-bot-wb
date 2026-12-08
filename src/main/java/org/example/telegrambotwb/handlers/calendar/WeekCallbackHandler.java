@@ -1,7 +1,7 @@
 package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
-import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarWeekPeriodCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.report.ReportsService;
 import org.springframework.http.HttpStatus;
@@ -13,7 +13,7 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import static org.example.telegrambotwb.config.bot.BotCommands.WEEK_PREFIX;
 
 @CallbackMethodAnnotation(WEEK_PREFIX)
-public class WeekCallbackHandler extends GeneralWeekCallbackHandler{
+public class WeekCallbackHandler extends BaseWeekCallbackHandler {
 
     private final ReportsService reportsService;
 

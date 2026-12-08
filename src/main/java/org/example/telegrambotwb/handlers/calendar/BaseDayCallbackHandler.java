@@ -6,22 +6,21 @@ import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
-public abstract class GeneralWeekCallbackHandler extends BaseCallbackHandler {
-
+public abstract class BaseDayCallbackHandler extends BaseCallbackHandler {
 
     protected final TelegramCalendar telegramCalendar;
 
-    protected GeneralWeekCallbackHandler(TelegramCalendar telegramCalendar) {
+    protected BaseDayCallbackHandler(TelegramCalendar telegramCalendar) {
         this.telegramCalendar = telegramCalendar;
     }
 
 
-    protected void editWeeksCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, Integer yearNew, Integer monthNew, Integer nextShowWeekListState, String id ){
+    protected void editDaysCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, Integer yearNew, Integer monthNew, Integer nextShowWeekListState, String id ){
 
         EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
         editMessageReplyMarkup.setChatId(chatId);
         editMessageReplyMarkup.setMessageId(messageId);
-        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createWeeksCalendar(yearNew, monthNew, nextShowWeekListState));
+        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createDaysCalendar(yearNew,monthNew, nextShowWeekListState));
 
         try {
             bot.execute(editMessageReplyMarkup);
@@ -31,4 +30,7 @@ public abstract class GeneralWeekCallbackHandler extends BaseCallbackHandler {
         }
 
     }
+
+
+
 }

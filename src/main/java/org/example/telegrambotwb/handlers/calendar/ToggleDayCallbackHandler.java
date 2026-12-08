@@ -1,7 +1,7 @@
 package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
-import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -9,7 +9,7 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import static org.example.telegrambotwb.config.bot.BotCommands.TOGGLE_DAYS_PREFIX;
 
 @CallbackMethodAnnotation(TOGGLE_DAYS_PREFIX)
-public class ToggleDayCallbackHandler extends GeneralDayCallbackHandler {
+public class ToggleDayCallbackHandler extends BaseDayCallbackHandler {
 
 
     protected ToggleDayCallbackHandler(TelegramCalendar telegramCalendar) {

@@ -2,7 +2,7 @@ package org.example.telegrambotwb.handlers.calendar;
 
 import org.example.telegrambotwb.components.calendar.TelegramCalendar;
 import org.example.telegrambotwb.config.bot.BotCommands;
-import org.example.telegrambotwb.dto.callback.CalendarCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarCallbackDto;
 import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -10,7 +10,7 @@ import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import java.time.YearMonth;
 
 @CallbackMethodAnnotation(BotCommands.NEXT_PREFIX_WEEKS)
-public class NextWeekCallbackHandler extends GeneralWeekCallbackHandler {
+public class NextWeekCallbackHandler extends BaseWeekCallbackHandler {
 
 
     protected NextWeekCallbackHandler(TelegramCalendar telegramCalendar) {

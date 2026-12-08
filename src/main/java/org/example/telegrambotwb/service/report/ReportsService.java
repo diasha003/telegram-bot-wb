@@ -1,8 +1,8 @@
 package org.example.telegrambotwb.service.report;
 
 import org.example.telegrambotwb.dto.api.ReportFileResponseDto;
-import org.example.telegrambotwb.dto.callback.CalendarDataCallbackDto;
-import org.example.telegrambotwb.dto.callback.CalendarWeekPeriodCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarDateCallbackDto;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarWeekPeriodCallbackDto;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.ResponseEntity;
@@ -33,7 +33,7 @@ public class ReportsService {
     }
 
 
-    public ResponseEntity<byte[]> getDailyReport(CalendarDataCallbackDto dto){
+    public ResponseEntity<byte[]> getDailyReport(CalendarDateCallbackDto dto){
 
         if (dto == null){
             return ResponseEntity.badRequest().build();
