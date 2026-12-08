@@ -31,7 +31,7 @@ public class MenuSubscription {
                 for(Subscription subscription : value){
 
                     SubscriptionCallbackDto subscriptionCallbackDto = new SubscriptionCallbackDto(subscription.getChatId(), subscription.getSellerId());
-                    String callbackType = (subscription.getReportType() == ReportType.DAILY) ? DAILY_REPORT_PREFIX : WEEKLY_REPORT_PREFIX;
+                    String callbackType = (subscription.getReportType() == ReportType.DAILY) ? DAILY_SUBSCRIPTION_REPORT_PREFIX : WEEKLY_SUBSCRIPTION_REPORT_PREFIX;
                     String resultCallback = callbackType + ":" + subscriptionCallbackDto.toBase64();
 
                     sellerMenuBar.add(InlineKeyboardButton

@@ -2,7 +2,6 @@ package org.example.telegrambotwb.handlers.subscription;
 
 import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.components.subscription.MenuSubscription;
-import org.example.telegrambotwb.dto.callback.calendar.CalendarWeekPeriodCallbackDto;
 import org.example.telegrambotwb.dto.callback.subscription.SubscriptionCallbackDto;
 import org.example.telegrambotwb.entity.subscription.ReportType;
 import org.example.telegrambotwb.entity.subscription.Subscription;
@@ -15,15 +14,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import static org.example.telegrambotwb.config.bot.BotCommands.DAILY_REPORT_PREFIX;
+import static org.example.telegrambotwb.config.bot.BotCommands.WEEKLY_SUBSCRIPTION_REPORT_PREFIX;
 
-@CallbackMethodAnnotation(DAILY_REPORT_PREFIX)
-public class SubscriptionMenuCallbackHandler extends BaseSubscriptionMenuCallbackHandler {
+@CallbackMethodAnnotation(WEEKLY_SUBSCRIPTION_REPORT_PREFIX)
+public class SubscriptionWeeklyMenuCallbackHandler extends BaseSubscriptionMenuCallbackHandler{
 
     private final SubscriptionService subscriptionService;
 
-
-    protected SubscriptionMenuCallbackHandler(MenuSubscription menuSubscription, SubscriptionService subscriptionService) {
+    protected SubscriptionWeeklyMenuCallbackHandler(MenuSubscription menuSubscription, SubscriptionService subscriptionService) {
         super(menuSubscription);
         this.subscriptionService = subscriptionService;
     }
@@ -43,7 +41,7 @@ public class SubscriptionMenuCallbackHandler extends BaseSubscriptionMenuCallbac
 
         SubscriptionCallbackDto dto = SubscriptionCallbackDto.fromBase64(payload);
 
-        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteSelectedSubscription(dto.getChatId(), dto.getSellerId(), "DAILY");
+        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteSelectedSubscription(dto.getChatId(), dto.getSellerId(), "WEEKLY");
 
         if(updateSubscriptionList.isEmpty()){
             myBot.customSendMessage(chatId, "Активных подписок нет");
@@ -51,6 +49,7 @@ public class SubscriptionMenuCallbackHandler extends BaseSubscriptionMenuCallbac
         }
 
         editMenuSubscription(bot, chatId, callbackQuery.getMessage().getMessageId(), updateSubscriptionList.get().stream().collect(Collectors.groupingBy(Subscription::getSellerName)), callbackQuery.getId() );
+
 
     }
 }
