@@ -20,4 +20,5 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
 
     void deleteByChatIdAndSellerId (Long chatId, UUID sellerId);
 
+
 }

@@ -40,7 +40,7 @@ public class SubscriptionSellerMenuCallbackHandler extends BaseSubscriptionMenuC
 
         SubscriptionCallbackDto dto = SubscriptionCallbackDto.fromBase64(payload);
 
-        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteSelectedSubscriptionBySeller(dto.getChatId(), dto.getSellerId());
+        Optional<List<Subscription>> updateSubscriptionList = subscriptionService.deleteBySellerAndGetSubscriptions(dto.getChatId(), dto.getSellerId());
 
         if(updateSubscriptionList.isEmpty()){
             myBot.customSendMessage(chatId, "Активных подписок нет");

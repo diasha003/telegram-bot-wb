@@ -75,6 +75,12 @@ public class SubscriptionService {
 
     }
 
+    public boolean existsSubscription(Long chatId, UUID sellerId, ReportType reportType){
+
+        return subscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, reportType);
+
+    }
+
     @Transactional
     public Optional<List<Subscription>> addSubscriptionAndGetAll(Long chatId, UUID sellerId, String sellerName){
 
@@ -101,32 +107,61 @@ public class SubscriptionService {
 
     }
 
-    @Transactional
-    public Optional<List<Subscription>> deleteSelectedSubscriptionByReportType(Long chatId, UUID sellerId, String reportType){
+    public Optional<List<Subscription>> addByReportTypeAndGetSubscriptions (Long chatId, UUID sellerId, ReportType reportType){
 
-        subscriptionRepository.deleteByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.valueOf(reportType));
+        Objects.requireNonNull(chatId);
+        Objects.requireNonNull(sellerId);
 
-        List<Subscription> actualeSubscriptionList = subscriptionRepository.findAll();
-
-        if(actualeSubscriptionList.isEmpty()){
+        if (subscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, reportType)) {
             return Optional.empty();
         }
 
-        return Optional.of(actualeSubscriptionList);
+        Optional<InfoSellerResponseDto> sellerInfo = getSellerById(sellerId.toString());
+        if (sellerInfo.isEmpty()) {
+            return Optional.empty();
+        }
+
+        String sellerName = sellerInfo.get().getSellerName();
+        return Optional.of(saveReportSubscriptionAndGetAll(chatId, sellerId, sellerName, reportType));
+
     }
 
     @Transactional
-    public Optional<List<Subscription>> deleteSelectedSubscriptionBySeller(Long chatId, UUID sellerId){
+    protected List<Subscription> saveReportSubscriptionAndGetAll(Long chatId, UUID sellerId, String sellerName, ReportType reportType
+    ) {
+        if (!subscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, reportType)) {
+            subscriptionRepository.save(new Subscription(chatId, sellerId, sellerName, reportType));
+        }
+        return subscriptionRepository.findByChatId(chatId);
+    }
 
-        subscriptionRepository.deleteByChatIdAndSellerId(chatId, sellerId);
 
-        List<Subscription> actualeSubscriptionList = subscriptionRepository.findAll();
+    @Transactional
+    public Optional<List<Subscription>> deleteByReportTypeAndGetSubscriptions(Long chatId, UUID sellerId, ReportType reportType){
 
-        if(actualeSubscriptionList.isEmpty()){
+        subscriptionRepository.deleteByChatIdAndSellerIdAndReportType(chatId, sellerId, reportType);
+
+        List<Subscription> actualSubscriptions = subscriptionRepository.findByChatId(chatId);
+
+        if(actualSubscriptions.isEmpty()){
             return Optional.empty();
         }
 
-        return Optional.of(actualeSubscriptionList);
+        return Optional.of(actualSubscriptions);
+    }
+
+    @Transactional
+    public Optional<List<Subscription>> deleteBySellerAndGetSubscriptions(Long chatId, UUID sellerId){
+
+        subscriptionRepository.deleteByChatIdAndSellerId(chatId, sellerId);
+
+        List<Subscription> actualSubscriptions = subscriptionRepository.findByChatId(chatId);
+
+        if(actualSubscriptions.isEmpty()){
+            return Optional.empty();
+        }
+
+        return Optional.of(actualSubscriptions);
     }
 
 
