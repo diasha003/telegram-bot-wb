@@ -60,7 +60,7 @@ public class AddSellerCallbackHandler extends BaseSubscriptionMenuCallbackHandle
 
         try {
 
-            Optional<InfoSellerResponseDto> response  = subscriptionService.checkPresenceSeller(sellerId);
+            Optional<InfoSellerResponseDto> response  = subscriptionService.getSellerById(sellerId);
 
             if(response.isEmpty()){
                 myBot.customSendMessage(chatId, "Некорректный id селлера. Пришлите ещё раз, пожалуйста");
@@ -69,7 +69,7 @@ public class AddSellerCallbackHandler extends BaseSubscriptionMenuCallbackHandle
             }
 
             InfoSellerResponseDto seller = response.get();
-            Optional<List<Subscription>> savedSubscriptions = subscriptionService.addSubscription(chatId, UUID.fromString(sellerId), seller.getSellerName());
+            Optional<List<Subscription>> savedSubscriptions = subscriptionService.addSubscriptionAndGetAll(chatId, UUID.fromString(sellerId), seller.getSellerName());
 
             if(savedSubscriptions.isEmpty()){
                 myBot.customSendMessage(chatId, "Подписка на данного селлера уже активна");

@@ -34,7 +34,7 @@ public class SubscriptionService {
         this.restClient = restClient;
     }
 
-    public Map<String, List<Subscription>> hasSubscriptions(Long chatId){
+    public Map<String, List<Subscription>> getSubscriptionsGroupedBySeller(Long chatId){
 
         List<Subscription> subscriptions= subscriptionRepository.findByChatId(chatId);
         return subscriptions.stream().collect(Collectors.groupingBy(Subscription::getSellerName));
@@ -42,7 +42,7 @@ public class SubscriptionService {
     }
 
 
-    public Optional<InfoSellerResponseDto> checkPresenceSeller(String id){
+    public Optional<InfoSellerResponseDto> getSellerById(String id){
 
         if(!isValidUuid(id)){
             return Optional.empty();
@@ -76,28 +76,28 @@ public class SubscriptionService {
     }
 
     @Transactional
-    public Optional<List<Subscription>> addSubscription(Long chatId, UUID sellerId, String sellerName){
+    public Optional<List<Subscription>> addSubscriptionAndGetAll(Long chatId, UUID sellerId, String sellerName){
 
         Objects.requireNonNull(chatId);
         Objects.requireNonNull(sellerId);
 
-        List<Subscription> subscriptions = new ArrayList<>();
+        List<Subscription> subscriptionsToSave = new ArrayList<>();
 
         if(!subscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.DAILY)){
-            subscriptions.add(new Subscription(chatId, sellerId, sellerName, ReportType.DAILY));
+            subscriptionsToSave.add(new Subscription(chatId, sellerId, sellerName, ReportType.DAILY));
         }
 
         if(!subscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.WEEKLY)){
-            subscriptions.add(new Subscription(chatId, sellerId, sellerName, ReportType.WEEKLY));
+            subscriptionsToSave.add(new Subscription(chatId, sellerId, sellerName, ReportType.WEEKLY));
         }
 
-        if(subscriptions.isEmpty()){
+        if(subscriptionsToSave.isEmpty()){
             return Optional.empty();
         }
 
-        subscriptionRepository.saveAll(subscriptions);
+        subscriptionRepository.saveAll(subscriptionsToSave);
 
-        return Optional.of(subscriptionRepository.findAll());
+        return Optional.of(subscriptionRepository.findByChatId(chatId));
 
     }
 

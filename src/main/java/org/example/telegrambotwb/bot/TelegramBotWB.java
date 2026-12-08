@@ -14,8 +14,6 @@ import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.api.objects.commands.scope.BotCommandScopeDefault;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
-import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.time.LocalDate;
@@ -217,7 +215,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     private void subscriptionReport(Long chatId){
 
-        Map<String, List<Subscription>> subscriptions = subscriptionService.hasSubscriptions(chatId);
+        Map<String, List<Subscription>> subscriptions = subscriptionService.getSubscriptionsGroupedBySeller(chatId);
         SendMessage sendMessage = new SendMessage();
 
         if (subscriptions.isEmpty()){
