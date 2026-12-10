@@ -93,6 +93,19 @@ public class ReportsService {
 
     }
 
+
+    public  List<ReportFileResponseDto> getAllReportsBySellerId(String sellerId){
+
+        return restClient.get()
+                .uri(baseUrl + "/api/Report/all")
+                .header("X-Seller", sellerId)
+                .header("X-Api-Key", xApiKey)
+                .retrieve()
+                .body(new ParameterizedTypeReference<>() {});
+
+    }
+
+
     public ResponseEntity<byte[]> getFileReport(UUID idReport){
 
         return restClient.get()

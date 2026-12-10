@@ -1,0 +1,34 @@
+package org.example.telegrambotwb.handler.calendar;
+
+import org.example.telegrambotwb.component.calendar.TelegramCalendar;
+import org.example.telegrambotwb.handler.BaseCallbackHandler;
+import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.methods.updatingmessages.EditMessageReplyMarkup;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+
+public abstract class BaseWeekCallbackHandler extends BaseCallbackHandler {
+
+
+    protected final TelegramCalendar telegramCalendar;
+
+    protected BaseWeekCallbackHandler(TelegramCalendar telegramCalendar) {
+        this.telegramCalendar = telegramCalendar;
+    }
+
+
+    protected void editWeeksCalendar(TelegramLongPollingBot bot, Long chatId, Integer messageId, Integer yearNew, Integer monthNew, Integer nextShowWeekListState, String id ){
+
+        EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
+        editMessageReplyMarkup.setChatId(chatId);
+        editMessageReplyMarkup.setMessageId(messageId);
+        editMessageReplyMarkup.setReplyMarkup(telegramCalendar.createWeeksCalendar(yearNew, monthNew, nextShowWeekListState));
+
+        try {
+            bot.execute(editMessageReplyMarkup);
+            answerCallback(bot, id);
+        } catch (TelegramApiException e){
+            System.out.println(e.getMessage());
+        }
+
+    }
+}

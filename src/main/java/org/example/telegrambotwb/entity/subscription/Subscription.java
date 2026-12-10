@@ -1,10 +1,10 @@
 package org.example.telegrambotwb.entity.subscription;
 
-
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.example.telegrambotwb.entity.ReportType;
 
 import java.util.UUID;
 

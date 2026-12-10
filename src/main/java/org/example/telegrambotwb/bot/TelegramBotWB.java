@@ -1,14 +1,15 @@
 package org.example.telegrambotwb.bot;
 
-import org.example.telegrambotwb.components.calendar.TelegramCalendar;
-import org.example.telegrambotwb.components.subscription.MenuSubscription;
+import org.example.telegrambotwb.component.calendar.TelegramCalendar;
+import org.example.telegrambotwb.component.subscription.MenuSubscription;
 import org.example.telegrambotwb.config.bot.BotConfig;
 import org.example.telegrambotwb.entity.subscription.Subscription;
-import org.example.telegrambotwb.handlers.BaseCallbackHandler;
-import org.example.telegrambotwb.handlers.base.CallbackMethodAnnotation;
+import org.example.telegrambotwb.handler.BaseCallbackHandler;
+import org.example.telegrambotwb.handler.base.CallbackMethodAnnotation;
 import org.example.telegrambotwb.service.subscription.SubscriptionService;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -215,7 +216,7 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     private void subscriptionReport(Long chatId){
 
-        Map<String, List<Subscription>> subscriptions = subscriptionService.getSubscriptionsGroupedBySeller(chatId);
+        Map<String, List<Subscription>> subscriptions = subscriptionService.getSubscriptionsGroupedBySellerName(chatId);
         SendMessage sendMessage = new SendMessage();
 
         if (subscriptions.isEmpty()){

@@ -2,7 +2,7 @@ package org.example.telegrambotwb.service.subscription;
 
 
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
-import org.example.telegrambotwb.entity.subscription.ReportType;
+import org.example.telegrambotwb.entity.ReportType;
 import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.exception.SellerNotFoundException;
 import org.example.telegrambotwb.repository.SubscriptionRepository;
@@ -34,10 +34,17 @@ public class SubscriptionService {
         this.restClient = restClient;
     }
 
-    public Map<String, List<Subscription>> getSubscriptionsGroupedBySeller(Long chatId){
+    public Map<String, List<Subscription>> getSubscriptionsGroupedBySellerName(Long chatId){
 
         List<Subscription> subscriptions= subscriptionRepository.findByChatId(chatId);
         return subscriptions.stream().collect(Collectors.groupingBy(Subscription::getSellerName));
+
+    }
+
+    public Map<UUID, List<Subscription>> getAllSubscriptionsGroupedBySellerId(){
+
+        List<Subscription> subscriptions= subscriptionRepository.findAll();
+        return subscriptions.stream().collect(Collectors.groupingBy(Subscription::getSellerId));
 
     }
 

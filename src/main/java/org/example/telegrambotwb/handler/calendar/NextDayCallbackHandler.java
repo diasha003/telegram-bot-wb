@@ -1,0 +1,39 @@
+package org.example.telegrambotwb.handler.calendar;
+
+import org.example.telegrambotwb.component.calendar.TelegramCalendar;
+import org.example.telegrambotwb.dto.callback.calendar.CalendarCallbackDto;
+import org.example.telegrambotwb.handler.base.CallbackMethodAnnotation;
+import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
+
+import java.time.YearMonth;
+
+import static org.example.telegrambotwb.config.bot.BotCommands.NEXT_PREFIX_DAYS;
+
+@CallbackMethodAnnotation(NEXT_PREFIX_DAYS)
+public class NextDayCallbackHandler extends BaseDayCallbackHandler {
+
+
+    protected NextDayCallbackHandler(TelegramCalendar telegramCalendar) {
+        super(telegramCalendar);
+    }
+
+    @Override
+    public void handle(TelegramLongPollingBot bot, CallbackQuery callbackQuery) {
+
+        String callbackDataStr = callbackQuery.getData();
+        String[] parts = callbackDataStr.split(":");
+        String payload = parts[parts.length - 1];
+
+        CalendarCallbackDto callbackData = CalendarCallbackDto.fromBase64(payload);
+
+        YearMonth targetDate = YearMonth.of(callbackData.getYear(), callbackData.getMonth()).plusMonths(1);
+
+        Long chatId = callbackQuery.getMessage().getChatId();
+        Integer messageId = callbackQuery.getMessage().getMessageId();
+
+        editDaysCalendar(bot, chatId, messageId, targetDate.getYear(), targetDate.getMonth().getValue(), callbackData.getShowWeekList(), callbackQuery.getId());
+
+
+    }
+}
