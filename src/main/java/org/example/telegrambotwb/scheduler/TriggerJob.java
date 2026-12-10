@@ -20,13 +20,15 @@ public class TriggerJob {
     @Scheduled(fixedDelay = 30000)
     public void scheduleWork(){
 
-        List<Notification> notifications = notificationService.getActualIdNotifications();
+        notificationService.insertOrUpdateActualNotifications();
 
-        for(Notification notification: notifications){
-
-            System.out.println(notification.getReportId() + " + " + notification.getReportType() + " + " + notification.getSellerId());
-
-        }
+//        List<Notification> notifications = notificationService.getActualIdNotifications();
+//
+//        for(Notification notification: notifications){
+//
+//            System.out.println(notification.getReportId() + " + " + notification.getReportType() + " + " + notification.getSellerId());
+//
+//        }
 
     }
 }

@@ -8,7 +8,13 @@ import org.example.telegrambotwb.entity.ReportType;
 
 import java.util.UUID;
 
-@Table(name = "notifications")
+@Table(name = "notifications",
+        uniqueConstraints = {
+        @UniqueConstraint(
+                name = "uf_notifications_seller_id_type",
+                columnNames = {"seller_id", "type"}
+        )}
+)
 @Entity
 public class Notification {
 

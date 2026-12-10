@@ -1,6 +1,6 @@
 package org.example.telegrambotwb.service.notification;
 
-import org.aspectj.weaver.ast.Not;
+import jakarta.transaction.Transactional;
 import org.example.telegrambotwb.dto.api.ReportFileResponseDto;
 import org.example.telegrambotwb.entity.ReportType;
 import org.example.telegrambotwb.entity.notification.Notification;
@@ -11,6 +11,7 @@ import org.example.telegrambotwb.service.subscription.SubscriptionService;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class NotificationService {
@@ -25,7 +26,23 @@ public class NotificationService {
         this.reportsService = reportsService;
     }
 
-    public List<Notification> getActualIdNotifications(){
+
+    @Transactional
+    public void insertOrUpdateActualNotifications () {
+
+        List<Notification> latestNotifications = getActualIdNotifications();
+
+        if(latestNotifications.isEmpty()){
+            return;
+        }
+
+        for(Notification notification: latestNotifications){
+            notificationRepository.upsert(notification.getSellerId(), notification.getReportId(), notification.getReportType().toString());
+        }
+
+    }
+
+    private List<Notification> getActualIdNotifications(){
 
         Map<UUID, List<Subscription>> allSubscriptions = subscriptionService.getAllSubscriptionsGroupedBySellerId();
         List<Notification> notifications = new ArrayList<>();
