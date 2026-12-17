@@ -19,16 +19,6 @@ public class TriggerJob {
 
     @Scheduled(fixedDelay = 30000)
     public void scheduleWork(){
-
-        //notificationService.getAllInfoNotifications();
-
-//        List<Notification> notifications = notificationService.getActualIdNotifications();
-//
-//        for(Notification notification: notifications){
-//
-//            System.out.println(notification.getReportId() + " + " + notification.getReportType() + " + " + notification.getSellerId());
-//
-//        }
-
+        notificationService.sendNewReportsToSubscribers();
     }
 }

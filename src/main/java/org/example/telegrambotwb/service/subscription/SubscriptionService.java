@@ -41,13 +41,6 @@ public class SubscriptionService {
 
     }
 
-    public Map<UUID, List<Subscription>> getAllSubscriptionsGroupedBySellerId(){
-
-        List<Subscription> subscriptions= subscriptionRepository.findAll();
-        return subscriptions.stream().collect(Collectors.groupingBy(Subscription::getSellerId));
-
-    }
-
 
     public Optional<InfoSellerResponseDto> getSellerById(String id){
 

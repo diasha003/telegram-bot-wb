@@ -1,16 +1,21 @@
 package org.example.telegrambotwb.service.notification;
 
-import jakarta.transaction.Transactional;
+import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.dto.SubscriptionNotificationDto;
 import org.example.telegrambotwb.dto.api.ReportFileResponseDto;
 import org.example.telegrambotwb.entity.ReportType;
 import org.example.telegrambotwb.entity.notification.Notification;
 import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.repository.NotificationRepository;
+import org.example.telegrambotwb.repository.SubscriptionRepository;
 import org.example.telegrambotwb.service.report.ReportsService;
-import org.example.telegrambotwb.service.subscription.SubscriptionService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.telegram.telegrambots.meta.api.methods.send.SendDocument;
+import org.telegram.telegrambots.meta.api.objects.InputFile;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
+import java.io.ByteArrayInputStream;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -18,52 +23,83 @@ import java.util.stream.Collectors;
 public class NotificationService {
 
     private final NotificationRepository notificationRepository;
-    private final SubscriptionService subscriptionService;
     private final ReportsService reportsService;
+    private final TelegramBotWB telegramBotWB;
+    private final SubscriptionRepository subscriptionRepository;
 
-    public NotificationService(NotificationRepository notificationRepository, SubscriptionService subscriptionService, ReportsService reportsService) {
+    private record SellerReportKey(UUID sellerId, ReportType reportType) {}
+
+    public NotificationService(NotificationRepository notificationRepository, ReportsService reportsService, TelegramBotWB telegramBotWB, SubscriptionRepository subscriptionRepository) {
         this.notificationRepository = notificationRepository;
-        this.subscriptionService = subscriptionService;
         this.reportsService = reportsService;
+        this.telegramBotWB = telegramBotWB;
+        this.subscriptionRepository = subscriptionRepository;
     }
 
 
-    public void getAllInfoNotifications(){
+    public void sendNewReportsToSubscribers(){
 
-        List<SubscriptionNotificationDto> records = notificationRepository.findAllWithSubscription();
+        Map<SellerReportKey, List<SubscriptionNotificationDto>> groupedSubscriptions  = subscriptionRepository.findAllSubscriptionsWithLastNotification()
+                        .stream()
+                        .collect(Collectors.groupingBy(
+                                row -> new SellerReportKey(row.sellerId(), row.reportType())
+                        ));
 
-        for(SubscriptionNotificationDto record: records){
+        groupedSubscriptions .forEach((key, subscribers) -> {
 
-            Notification toSave = getActualIdReports(record.sellerId(), record.reportType());
-
-            if (record.reportId() != null){
-
-                if(record.reportId() == toSave.getReportId()){
-                    return;
-                } else{
-                    notificationRepository.upsert(record.sellerId(), toSave.getReportId(), record.reportType().toString());
-                    // и отправка отчета
-                    return;
-                }
-
-
-            } else{
-
-                if(toSave != null){
-                    notificationRepository.save(toSave);
-                    //и отправка отчета
-                    return;
-                }
+            try {
+                processReportGroup(key, subscribers);
+            } catch (Exception e) {
+                System.out.println("Ошибка при обработке отчетов для " + key.sellerId() + key.reportType() + e);
             }
 
-            System.out.println(record.chatId() + " " + record.reportType() + " " + record.sellerId() + " " + record.reportId());
+        });
+
+    }
+
+
+    private void processReportGroup(SellerReportKey key, List<SubscriptionNotificationDto> subscribers) {
+
+
+        ReportFileResponseDto latestReport  = getActualInfoReports(subscribers.getFirst().sellerId(), subscribers.getFirst().reportType());
+
+        if (latestReport == null || latestReport.getId() == null) {
+            return;
+        }
+
+        if (latestReport.getId().equals(subscribers.getFirst().sellerId())) {
+            return;
+        }
+
+        ResponseEntity<byte[]> fileData = reportsService.getFileReport(latestReport.getId());
+        byte[] fileBytes = fileData.getBody();
+        String filename = fileData.getHeaders().getContentDisposition().getFilename();
+
+        if (fileBytes == null) {
+            return;
+        }
+
+        boolean atLeastOneSent = false;
+        for(SubscriptionNotificationDto subscriber: subscribers){
+
+            try {
+                sendReportForSubscription(subscriber.chatId(), fileBytes, filename);
+                atLeastOneSent = true;
+            } catch (Exception e) {
+                System.out.println("Не удалось отправить отчет в chatId=" + subscriber.chatId() + e);
+
+            }
+
+        }
+
+        if(atLeastOneSent){
+            notificationRepository.upsert(key.sellerId(), latestReport.getId(), key.reportType().toString());
         }
 
 
     }
 
-
-    private Notification getActualIdReports (UUID sellerId, ReportType reportType){
+    private ReportFileResponseDto getActualInfoReports (UUID sellerId, ReportType reportType){
 
         List<ReportFileResponseDto> allReportsBySeller = reportsService.getAllReportsBySellerId(sellerId.toString());
 
@@ -72,7 +108,7 @@ public class NotificationService {
         }
 
         return findLatestReportByPeriod(allReportsBySeller, reportType.toString())
-                .map(report -> new Notification(sellerId, report.getId(), reportType))
+                .map(report -> report)
                 .orElse(null);
 
 
@@ -87,5 +123,22 @@ public class NotificationService {
                 .max(Comparator.comparing(ReportFileResponseDto::getTimestamp));
     }
 
+    private void sendReportForSubscription(Long chatId, byte[] bytes, String fileName){
+
+        ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes);
+        InputFile inputFile = new InputFile(inputStream, fileName);
+
+        SendDocument sendDocument = SendDocument.builder()
+                .chatId(chatId)
+                .document(inputFile)
+                .build();
+
+        try {
+            telegramBotWB.execute(sendDocument);
+        } catch (TelegramApiException e){
+            System.out.println(e.getMessage());
+        }
+
+    }
 
 }
