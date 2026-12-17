@@ -4,8 +4,6 @@ import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.dto.SubscriptionNotificationDto;
 import org.example.telegrambotwb.dto.api.ReportFileResponseDto;
 import org.example.telegrambotwb.entity.ReportType;
-import org.example.telegrambotwb.entity.notification.Notification;
-import org.example.telegrambotwb.entity.subscription.Subscription;
 import org.example.telegrambotwb.repository.NotificationRepository;
 import org.example.telegrambotwb.repository.SubscriptionRepository;
 import org.example.telegrambotwb.service.report.ReportsService;
@@ -83,8 +81,12 @@ public class NotificationService {
         for(SubscriptionNotificationDto subscriber: subscribers){
 
             try {
-                sendReportForSubscription(subscriber.chatId(), fileBytes, filename);
-                atLeastOneSent = true;
+
+                if(!subscriber.reportId().equals(latestReport.getId())){
+                    sendReportForSubscription(subscriber.chatId(), fileBytes, filename);
+                    atLeastOneSent = true;
+                }
+
             } catch (Exception e) {
                 System.out.println("Не удалось отправить отчет в chatId=" + subscriber.chatId() + e);
 
