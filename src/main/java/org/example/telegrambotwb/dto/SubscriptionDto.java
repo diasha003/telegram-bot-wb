@@ -1,14 +1,10 @@
 package org.example.telegrambotwb.dto;
-
-import lombok.Data;
 import java.util.UUID;
 
-@Data
-public class SubscriptionDto {
+public record SubscriptionDto (
+        Long chatId,
+        UUID sellerId,
+        String sellerName,
+        String type
+) {}
 
-    public Long chatId;
-    public UUID sellerId;
-    public String sellerName;
-    public String type;
-
-}

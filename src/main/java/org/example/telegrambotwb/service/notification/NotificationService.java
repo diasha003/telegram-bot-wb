@@ -1,6 +1,7 @@
 package org.example.telegrambotwb.service.notification;
 
 import jakarta.transaction.Transactional;
+import org.example.telegrambotwb.dto.SubscriptionNotificationDto;
 import org.example.telegrambotwb.dto.api.ReportFileResponseDto;
 import org.example.telegrambotwb.entity.ReportType;
 import org.example.telegrambotwb.entity.notification.Notification;
@@ -27,49 +28,56 @@ public class NotificationService {
     }
 
 
-    @Transactional
-    public void insertOrUpdateActualNotifications () {
+    public void getAllInfoNotifications(){
 
-        List<Notification> latestNotifications = getActualIdNotifications();
+        List<SubscriptionNotificationDto> records = notificationRepository.findAllWithSubscription();
 
-        if(latestNotifications.isEmpty()){
-            return;
+        for(SubscriptionNotificationDto record: records){
+
+            Notification toSave = getActualIdReports(record.sellerId(), record.reportType());
+
+            if (record.reportId() != null){
+
+                if(record.reportId() == toSave.getReportId()){
+                    return;
+                } else{
+                    notificationRepository.upsert(record.sellerId(), toSave.getReportId(), record.reportType().toString());
+                    // и отправка отчета
+                    return;
+                }
+
+
+            } else{
+
+                if(toSave != null){
+                    notificationRepository.save(toSave);
+                    //и отправка отчета
+                    return;
+                }
+            }
+
+            System.out.println(record.chatId() + " " + record.reportType() + " " + record.sellerId() + " " + record.reportId());
         }
 
-        for(Notification notification: latestNotifications){
-            notificationRepository.upsert(notification.getSellerId(), notification.getReportId(), notification.getReportType().toString());
-        }
 
     }
 
-    private List<Notification> getActualIdNotifications(){
 
-        Map<UUID, List<Subscription>> allSubscriptions = subscriptionService.getAllSubscriptionsGroupedBySellerId();
-        List<Notification> notifications = new ArrayList<>();
+    private Notification getActualIdReports (UUID sellerId, ReportType reportType){
 
-        allSubscriptions.forEach((sellerId, sellerSubscriptions) -> {
+        List<ReportFileResponseDto> allReportsBySeller = reportsService.getAllReportsBySellerId(sellerId.toString());
 
-            List<ReportFileResponseDto> allReportsBySeller = reportsService.getAllReportsBySellerId(sellerId.toString());
-
-            if (allReportsBySeller == null || allReportsBySeller.isEmpty()) {
-                return;
-            }
-
-            findLatestReportByPeriod(allReportsBySeller, "Daily")
-                    .ifPresent(report -> notifications.add(
-                            new Notification(sellerId, report.getId(), ReportType.DAILY)
-                    ));
-
-            findLatestReportByPeriod(allReportsBySeller, "Weekly")
-                    .ifPresent(report -> notifications.add(
-                            new Notification(sellerId, report.getId(), ReportType.WEEKLY)
-                    ));
-
-        });
-
-        return notifications;
-
+        if (allReportsBySeller == null || allReportsBySeller.isEmpty()) {
+            return null;
         }
+
+        return findLatestReportByPeriod(allReportsBySeller, reportType.toString())
+                .map(report -> new Notification(sellerId, report.getId(), reportType))
+                .orElse(null);
+
+
+    }
+
 
     private Optional<ReportFileResponseDto> findLatestReportByPeriod(List<ReportFileResponseDto> reports, String typeReport) {
 
@@ -78,7 +86,6 @@ public class NotificationService {
                 .filter(item -> item.getTimestamp() != null)
                 .max(Comparator.comparing(ReportFileResponseDto::getTimestamp));
     }
-
 
 
 }

@@ -20,7 +20,7 @@ public class TriggerJob {
     @Scheduled(fixedDelay = 30000)
     public void scheduleWork(){
 
-        notificationService.insertOrUpdateActualNotifications();
+        //notificationService.getAllInfoNotifications();
 
 //        List<Notification> notifications = notificationService.getActualIdNotifications();
 //
