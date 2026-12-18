@@ -8,7 +8,6 @@ public record SubscriptionNotificationDto(
         ReportType reportType,
         UUID sellerId,
         UUID reportId
-) {
-}
+) {}
 
 

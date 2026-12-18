@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-uq-chat-seller-chat-id-seller-id
+      author: backend
+      changes:
+        - addUniqueConstraint:
+            tableName: chat_seller
+            columnNames: chat_id, seller_id
+            constraintName: uq_chat_seller_chat_id_seller_id

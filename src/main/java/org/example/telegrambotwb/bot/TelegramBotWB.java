@@ -3,13 +3,14 @@ package org.example.telegrambotwb.bot;
 import org.example.telegrambotwb.component.calendar.TelegramCalendar;
 import org.example.telegrambotwb.component.subscription.MenuSubscription;
 import org.example.telegrambotwb.config.bot.BotConfig;
-import org.example.telegrambotwb.entity.subscription.Subscription;
+import org.example.telegrambotwb.entity.subscription.ChatSeller;
+import org.example.telegrambotwb.entity.subscription.SellerReportSubscription;
 import org.example.telegrambotwb.handler.BaseCallbackHandler;
 import org.example.telegrambotwb.handler.base.CallbackMethodAnnotation;
-import org.example.telegrambotwb.service.subscription.SubscriptionService;
+import org.example.telegrambotwb.service.subscription.ChatSellerService;
+import org.example.telegrambotwb.service.subscription.SellerReportSubscriptionService;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
-import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.commands.SetMyCommands;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -35,7 +36,8 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private final MenuSubscription menuSubscription;
 
 
-    private final SubscriptionService subscriptionService;
+    private final SellerReportSubscriptionService sellerReportSubscriptionService;
+    private final ChatSellerService chatSellerService;
 
     private final Map<String, BaseCallbackHandler> handlers;
     private final Map<Long, BaseCallbackHandler> awaitingInput = new ConcurrentHashMap<>();
@@ -43,10 +45,11 @@ public class TelegramBotWB extends TelegramLongPollingBot {
     private Integer year;
     private Integer month;
 
-    public TelegramBotWB (BotConfig botConfig, TelegramCalendar telegramCalendar, MenuSubscription menuSubscription, SubscriptionService subscriptionService, List<BaseCallbackHandler> handlerList) {
+    public TelegramBotWB (BotConfig botConfig, TelegramCalendar telegramCalendar, MenuSubscription menuSubscription, SellerReportSubscriptionService sellerReportSubscriptionService, ChatSellerService chatSellerService, List<BaseCallbackHandler> handlerList) {
         this.menuSubscription = menuSubscription;
 
-        this.subscriptionService = subscriptionService;
+        this.sellerReportSubscriptionService = sellerReportSubscriptionService;
+        this.chatSellerService = chatSellerService;
 
         this.handlers = handlerList.stream()
                 .filter(h -> h.getClass().isAnnotationPresent(CallbackMethodAnnotation.class))
@@ -119,7 +122,8 @@ public class TelegramBotWB extends TelegramLongPollingBot {
                 weeklyReportCommand(chatId);
                 break;
             case "/dailyreports":
-                dailyReportCommand(chatId);
+                displayAndAddListActualChatSellerSubscription(chatId);
+                //dailyReportCommand(chatId);
                 break;
             case "/subscribe":
                 subscriptionReport(chatId);
@@ -214,9 +218,33 @@ public class TelegramBotWB extends TelegramLongPollingBot {
 
     }
 
+    private void displayAndAddListActualChatSellerSubscription(Long chatId){
+
+        List<ChatSeller> chatSellersSubscriptions = chatSellerService.getAllSellerSubscriptionByChatId(chatId);
+
+        SendMessage sendMessage = new SendMessage();
+        sendMessage.setChatId(chatId);
+
+        String text = """
+                Нажмите на имя селлера или добавьте нового, по которому необходимо сделать отчёт. ❌ - отписаться от селлера.
+                
+                """;
+
+        sendMessage.setText(text);
+        sendMessage.setReplyMarkup(telegramCalendar.createListChatSellerSubscriptions(chatSellersSubscriptions));
+
+        try {
+            execute(sendMessage);
+        } catch (TelegramApiException exception){
+            System.out.println(exception.getMessage());
+        }
+
+
+    }
+
     private void subscriptionReport(Long chatId){
 
-        Map<String, List<Subscription>> subscriptions = subscriptionService.getSubscriptionsGroupedBySellerName(chatId);
+        Map<String, List<SellerReportSubscription>> subscriptions = sellerReportSubscriptionService.getSubscriptionsGroupedBySellerName(chatId);
         SendMessage sendMessage = new SendMessage();
 
         if (subscriptions.isEmpty()){

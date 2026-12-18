@@ -8,9 +8,9 @@ import org.example.telegrambotwb.entity.ReportType;
 
 import java.util.UUID;
 
-@Table(name = "subscriptions")
+@Table(name = "seller_report_subscription")
 @Entity
-public class Subscription {
+public class SellerReportSubscription {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,10 +39,10 @@ public class Subscription {
     private ReportType reportType;
 
 
-    public Subscription() {
+    public SellerReportSubscription() {
     }
 
-    public Subscription(Long id, Long chatId, UUID sellerId, String sellerName, ReportType reportType) {
+    public SellerReportSubscription(Long id, Long chatId, UUID sellerId, String sellerName, ReportType reportType) {
         this.id = id;
         this.chatId = chatId;
         this.sellerId = sellerId;
@@ -50,7 +50,7 @@ public class Subscription {
         this.reportType = reportType;
     }
 
-    public Subscription(Long chatId, UUID sellerId, String sellerName,ReportType reportType) {;
+    public SellerReportSubscription(Long chatId, UUID sellerId, String sellerName, ReportType reportType) {;
         this.chatId = chatId;
         this.sellerId = sellerId;
         this.sellerName = sellerName;

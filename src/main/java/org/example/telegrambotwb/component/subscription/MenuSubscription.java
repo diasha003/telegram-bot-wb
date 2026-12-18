@@ -2,7 +2,7 @@ package org.example.telegrambotwb.component.subscription;
 
 import org.example.telegrambotwb.dto.callback.subscription.SubscriptionCallbackDto;
 import org.example.telegrambotwb.entity.ReportType;
-import org.example.telegrambotwb.entity.subscription.Subscription;
+import org.example.telegrambotwb.entity.subscription.SellerReportSubscription;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
@@ -15,7 +15,7 @@ import static org.example.telegrambotwb.config.bot.BotCommands.*;
 @Component
 public class MenuSubscription {
 
-    public InlineKeyboardMarkup createMenuSubscription(Map<String, List<Subscription>> subscriptions){
+    public InlineKeyboardMarkup createMenuSubscription(Map<String, List<SellerReportSubscription>> subscriptions){
 
         InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup();
         List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
@@ -35,7 +35,7 @@ public class MenuSubscription {
 
                 sellerMenuBar.add(InlineKeyboardButton.builder().text(sellerName).callbackData(SELLER_SUBSCRIPTION_REPORT_PREFIX + ":" + encodedDto).build());
 
-                for (Subscription subscription : sellerSubscriptions){
+                for (SellerReportSubscription subscription : sellerSubscriptions){
 
                     if(subscription.getReportType() != null){
                         activeReportType.add(subscription.getReportType());
@@ -67,7 +67,7 @@ public class MenuSubscription {
         buttons.add(List.of(InlineKeyboardButton
                         .builder()
                         .text("Добавить селлера")
-                        .callbackData(ADD_SELLER_PREFIX)
+                        .callbackData(ADD_SELLER_REPORT_SUBSCRIPTION_PREFIX)
                         .build()
         ));
 

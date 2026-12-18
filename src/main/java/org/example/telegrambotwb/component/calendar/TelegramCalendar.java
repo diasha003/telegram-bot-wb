@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.telegrambotwb.dto.callback.calendar.CalendarDateCallbackDto;
 import org.example.telegrambotwb.dto.callback.calendar.CalendarCallbackDto;
 import org.example.telegrambotwb.dto.callback.calendar.CalendarWeekPeriodCallbackDto;
+import org.example.telegrambotwb.entity.subscription.ChatSeller;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
 import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
@@ -185,6 +186,32 @@ public class TelegramCalendar {
         return markupInline;
 
 
+    }
+
+    public InlineKeyboardMarkup createListChatSellerSubscriptions (List<ChatSeller> subChatSellers) {
+
+        List<List<InlineKeyboardButton>> buttons = new ArrayList<>();
+
+        for(ChatSeller chatSeller: subChatSellers){
+            buttons.add(List.of(
+                    button(chatSeller.getSellerName(), IGNORE_PREFIX),
+                    button("❌", IGNORE_PREFIX)
+            ));
+        }
+
+        buttons.add(List.of(button("Добавить селлера", ADD_CHAT_SELLER_SUBSCRIPTION_PREFIX)));
+
+        InlineKeyboardMarkup markupInline = new InlineKeyboardMarkup();
+        markupInline.setKeyboard(buttons);
+
+        return markupInline;
+    }
+
+    private static InlineKeyboardButton button(String text, String callbackData) {
+        return InlineKeyboardButton.builder()
+                .text(text)
+                .callbackData(callbackData)
+                .build();
     }
 
 }

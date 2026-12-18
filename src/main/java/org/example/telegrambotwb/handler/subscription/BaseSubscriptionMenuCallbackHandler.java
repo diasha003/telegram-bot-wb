@@ -1,7 +1,7 @@
 package org.example.telegrambotwb.handler.subscription;
 
 import org.example.telegrambotwb.component.subscription.MenuSubscription;
-import org.example.telegrambotwb.entity.subscription.Subscription;
+import org.example.telegrambotwb.entity.subscription.SellerReportSubscription;
 import org.example.telegrambotwb.handler.BaseCallbackHandler;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -20,7 +20,7 @@ public abstract class BaseSubscriptionMenuCallbackHandler extends BaseCallbackHa
     }
 
 
-    protected void updateMenuSubscription (TelegramLongPollingBot bot, Long chatId, Map<String, List<Subscription>> updateListSubscription, String textMessage ){
+    protected void updateMenuSubscription (TelegramLongPollingBot bot, Long chatId, Map<String, List<SellerReportSubscription>> updateListSubscription, String textMessage ){
 
         SendMessage sendMessage = new SendMessage();
         sendMessage.setChatId(chatId);
@@ -35,7 +35,7 @@ public abstract class BaseSubscriptionMenuCallbackHandler extends BaseCallbackHa
 
     }
 
-    protected void editMenuSubscription (TelegramLongPollingBot bot, Long chatId, Integer messageId, Map<String, List<Subscription>> updateListSubscription, String id ){
+    protected void editMenuSubscription (TelegramLongPollingBot bot, Long chatId, Integer messageId, Map<String, List<SellerReportSubscription>> updateListSubscription, String id ){
 
         EditMessageReplyMarkup editMessageReplyMarkup = new EditMessageReplyMarkup();
         editMessageReplyMarkup.setChatId(chatId);

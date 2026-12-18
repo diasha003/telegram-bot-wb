@@ -23,7 +23,8 @@ public final class BotCommands {
     public static final String WEEK_PREFIX = "week";
     public static final String TOGGLE_WEEKS_PREFIX = "t_weeks";
     public static final String TOGGLE_DAYS_PREFIX = "t_days";
-    public static final String ADD_SELLER_PREFIX = "add_s";
+    public static final String ADD_SELLER_REPORT_SUBSCRIPTION_PREFIX = "add_srs";
+    public static final String ADD_CHAT_SELLER_SUBSCRIPTION_PREFIX = "add_css";
     public static final String DAILY_SUBSCRIPTION_REPORT_PREFIX = "d_rep";
     public static final String WEEKLY_SUBSCRIPTION_REPORT_PREFIX = "w_rep";
     public static final String SELLER_SUBSCRIPTION_REPORT_PREFIX = "rep";

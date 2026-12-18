@@ -16,23 +16,21 @@ import java.util.UUID;
         )}
 )
 @Entity
+@Data
 public class Notification {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
 
-    @Getter
     @Column(name = "seller_id", nullable = false)
     @NotNull
     private UUID sellerId;
 
-    @Getter
     @Column(name = "report_id", nullable = false)
     @NotNull
     private UUID reportId;
 
-    @Getter
     @Column(name = "type", nullable = false)
     @Enumerated(EnumType.STRING)
     @NotNull

@@ -3,9 +3,11 @@ package org.example.telegrambotwb.handler.subscription;
 import org.example.telegrambotwb.bot.TelegramBotWB;
 import org.example.telegrambotwb.component.subscription.MenuSubscription;
 import org.example.telegrambotwb.dto.api.InfoSellerResponseDto;
-import org.example.telegrambotwb.entity.subscription.Subscription;
+import org.example.telegrambotwb.entity.subscription.ChatSeller;
+import org.example.telegrambotwb.entity.subscription.SellerReportSubscription;
 import org.example.telegrambotwb.handler.base.CallbackMethodAnnotation;
-import org.example.telegrambotwb.service.subscription.SubscriptionService;
+import org.example.telegrambotwb.service.subscription.ChatSellerService;
+import org.example.telegrambotwb.service.subscription.SellerReportSubscriptionService;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Message;
@@ -15,17 +17,17 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER_PREFIX;
+import static org.example.telegrambotwb.config.bot.BotCommands.ADD_SELLER_REPORT_SUBSCRIPTION_PREFIX;
 
-@CallbackMethodAnnotation(ADD_SELLER_PREFIX)
+@CallbackMethodAnnotation(ADD_SELLER_REPORT_SUBSCRIPTION_PREFIX)
 public class AddSellerCallbackHandler extends BaseSubscriptionMenuCallbackHandler {
 
-    private final SubscriptionService subscriptionService;
+    private final SellerReportSubscriptionService sellerReportSubscriptionService;
 
 
-    protected AddSellerCallbackHandler(MenuSubscription menuSubscription, SubscriptionService subscriptionService) {
+    protected AddSellerCallbackHandler(MenuSubscription menuSubscription, SellerReportSubscriptionService sellerReportSubscriptionService, ChatSellerService chatSellerService) {
         super(menuSubscription);
-        this.subscriptionService = subscriptionService;
+        this.sellerReportSubscriptionService = sellerReportSubscriptionService;
     }
 
 
@@ -60,7 +62,7 @@ public class AddSellerCallbackHandler extends BaseSubscriptionMenuCallbackHandle
 
         try {
 
-            Optional<InfoSellerResponseDto> response  = subscriptionService.getSellerById(sellerId);
+            Optional<InfoSellerResponseDto> response  = sellerReportSubscriptionService.getSellerById(sellerId);
 
             if(response.isEmpty()){
                 myBot.customSendMessage(chatId, "Некорректный id селлера. Пришлите ещё раз, пожалуйста");
@@ -69,14 +71,14 @@ public class AddSellerCallbackHandler extends BaseSubscriptionMenuCallbackHandle
             }
 
             InfoSellerResponseDto seller = response.get();
-            Optional<List<Subscription>> savedSubscriptions = subscriptionService.addSubscriptionAndGetAll(chatId, UUID.fromString(sellerId), seller.getSellerName());
+            Optional<List<SellerReportSubscription>> savedSubscriptions = sellerReportSubscriptionService.addSubscriptionAndGetAll(chatId, UUID.fromString(sellerId), seller.getSellerName());
 
             if(savedSubscriptions.isEmpty()){
                 myBot.customSendMessage(chatId, "Подписка на данного селлера уже активна");
                 return;
             }
 
-            updateMenuSubscription(bot, chatId, savedSubscriptions.get().stream().collect(Collectors.groupingBy(Subscription::getSellerName)), "Нажмите на тип уведомлений, чтобы подписаться или отписаться. ✅ — подписка активна. Имя селлера — отписаться от него полностью.");
+            updateMenuSubscription(bot, chatId, savedSubscriptions.get().stream().collect(Collectors.groupingBy(SellerReportSubscription::getSellerName)), "Нажмите на тип уведомлений, чтобы подписаться или отписаться. ✅ — подписка активна. Имя селлера — отписаться от него полностью.");
 
         } catch (Exception e){
             System.out.println(e.getMessage());
