@@ -5,7 +5,7 @@ import org.example.telegrambotwb.dto.SubscriptionNotificationDto;
 import org.example.telegrambotwb.dto.api.ReportFileResponseDto;
 import org.example.telegrambotwb.entity.ReportType;
 import org.example.telegrambotwb.repository.NotificationRepository;
-import org.example.telegrambotwb.repository.SubscriptionRepository;
+import org.example.telegrambotwb.repository.SellerReportSubscriptionRepository;
 import org.example.telegrambotwb.service.report.ReportsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -23,11 +23,11 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final ReportsService reportsService;
     private final TelegramBotWB telegramBotWB;
-    private final SubscriptionRepository subscriptionRepository;
+    private final SellerReportSubscriptionRepository subscriptionRepository;
 
     private record SellerReportKey(UUID sellerId, ReportType reportType) {}
 
-    public NotificationService(NotificationRepository notificationRepository, ReportsService reportsService, TelegramBotWB telegramBotWB, SubscriptionRepository subscriptionRepository) {
+    public NotificationService(NotificationRepository notificationRepository, ReportsService reportsService, TelegramBotWB telegramBotWB, SellerReportSubscriptionRepository subscriptionRepository) {
         this.notificationRepository = notificationRepository;
         this.reportsService = reportsService;
         this.telegramBotWB = telegramBotWB;
@@ -58,6 +58,9 @@ public class NotificationService {
 
     private void processReportGroup(SellerReportKey key, List<SubscriptionNotificationDto> subscribers) {
 
+        if (subscribers == null || subscribers.isEmpty()){
+            return;
+        }
 
         ReportFileResponseDto latestReport  = getActualInfoReports(subscribers.getFirst().sellerId(), subscribers.getFirst().reportType());
 
@@ -65,9 +68,13 @@ public class NotificationService {
             return;
         }
 
-        if (latestReport.getId().equals(subscribers.getFirst().sellerId())) {
+        boolean anyNeedsReport = subscribers.stream()
+                .anyMatch(sub -> !Objects.equals(sub.reportId(), latestReport.getId()));
+
+        if (!anyNeedsReport) {
             return;
         }
+
 
         ResponseEntity<byte[]> fileData = reportsService.getFileReport(latestReport.getId());
         byte[] fileBytes = fileData.getBody();
@@ -80,12 +87,13 @@ public class NotificationService {
         boolean atLeastOneSent = false;
         for(SubscriptionNotificationDto subscriber: subscribers){
 
-            try {
+            if(Objects.equals(subscriber.reportId(), latestReport.getId())){
+                continue;
+            }
 
-                if(!subscriber.reportId().equals(latestReport.getId())){
-                    sendReportForSubscription(subscriber.chatId(), fileBytes, filename);
-                    atLeastOneSent = true;
-                }
+            try {
+                sendReportForSubscription(subscriber.chatId(), fileBytes, filename);
+                atLeastOneSent = true;
 
             } catch (Exception e) {
                 System.out.println("Не удалось отправить отчет в chatId=" + subscriber.chatId() + e);
