@@ -97,6 +97,7 @@ public class SellerReportSubscriptionService {
 
         if(!sellerReportSubscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, ReportType.WEEKLY)){
             subscriptionsToSave.add(new SellerReportSubscription(chatId, sellerId, sellerName, ReportType.WEEKLY));
+            checkChatSellerAndAdd(chatId, sellerId, sellerName);
         }
 
         if(subscriptionsToSave.isEmpty()){
@@ -127,7 +128,9 @@ public class SellerReportSubscriptionService {
         String sellerName = sellerInfo.get().getSellerName();
 
         if (!sellerReportSubscriptionRepository.existsByChatIdAndSellerIdAndReportType(chatId, sellerId, reportType)) {
+
             sellerReportSubscriptionRepository.save(new SellerReportSubscription(chatId, sellerId, sellerName, reportType));
+            checkChatSellerAndAdd(chatId, sellerId, sellerName);
         }
 
 
@@ -142,12 +145,7 @@ public class SellerReportSubscriptionService {
 
         List<SellerReportSubscription> actualSubscriptions = sellerReportSubscriptionRepository.findByChatId(chatId);
 
-        boolean hasOtherSubscriptions = sellerReportSubscriptionRepository.existsByChatIdAndSellerId(chatId, sellerId);
-
-        if(!hasOtherSubscriptions){
-            chatSellerService.deleteByChatIdAndSellerId(chatId, sellerId);
-        }
-
+        checkChatSellerAndDelete(chatId, sellerId);
 
         if(actualSubscriptions.isEmpty()){
             return Optional.empty();
@@ -156,6 +154,28 @@ public class SellerReportSubscriptionService {
         return Optional.of(actualSubscriptions);
     }
 
+    private void checkChatSellerAndDelete(Long chatId, UUID sellerId){
+
+        boolean hasOtherSubscriptions = sellerReportSubscriptionRepository.existsByChatIdAndSellerId(chatId, sellerId);
+
+        if(!hasOtherSubscriptions){
+            chatSellerService.deleteByChatIdAndSellerId(chatId, sellerId);
+        }
+
+    }
+
+    private void checkChatSellerAndAdd(Long chatId, UUID sellerId, String sellerName){
+
+        boolean hasOtherSubscriptions = sellerReportSubscriptionRepository.existsByChatIdAndSellerId(chatId, sellerId);
+
+        if(!hasOtherSubscriptions){
+            chatSellerService.addChatSellerSubscriptionAndGetAll(chatId, sellerId, sellerName);
+        }
+
+    }
+
+
+
     @Transactional
     public Optional<List<SellerReportSubscription>> deleteBySellerAndGetSubscriptions(Long chatId, UUID sellerId){
 
@@ -163,11 +183,7 @@ public class SellerReportSubscriptionService {
 
         List<SellerReportSubscription> actualSubscriptions = sellerReportSubscriptionRepository.findByChatId(chatId);
 
-        boolean hasOtherSubscriptions = sellerReportSubscriptionRepository.existsByChatIdAndSellerId(chatId, sellerId);
-
-        if(!hasOtherSubscriptions){
-            chatSellerService.deleteByChatIdAndSellerId(chatId, sellerId);
-        }
+        checkChatSellerAndDelete(chatId, sellerId);
 
         if(actualSubscriptions.isEmpty()){
             return Optional.empty();
